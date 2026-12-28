@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="タイムカード">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <!-- インラインData URI形式のSVGアイコン（外部ファイル不要・GitHub Pages対応） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4.5'/%3E%3Cpath d='M32 20v12l8 6' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4.5'/%3E%3Cpath d='M32 20v12l8 6' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>タイムカード＆給与・勤務ポイント・日払い管理</title>
+  <style>
+    /* =========================================================================
+       デザインシステム（完全オフライン・レスポンシブ業務アプリUI）
+       ========================================================================= */
+    :root {
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-text: #065f46;
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-text: #92400e;
+      --rose: #e11d48;
+      --rose-hover: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-text: #9f1239;
+      --indigo: #4f46e5;
+      --gold-soft: #fefce8;
+      --gold-text: #854d0e;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      line-height: 1.5;
+    }
+
+    input, select, textarea { font-family: inherit; user-select: text; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .animate-pop { animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .pulse-dot { animation: pulseDot 1.6s infinite; }
+
+    /* =========================================================================
+       ヘッダー
+       ========================================================================= */
+    .app-header {
+      background: var(--navy-900);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 1.08rem; font-weight: 800; color: #fff; line-height: 1.25; }
+
+    .status-summary {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.76rem; color: #cbd5e1; margin-top: 2px; font-weight: 600;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-emerald { background: var(--emerald); }
+    .dot-amber { background: var(--amber); }
+    .dot-slate { background: var(--text-light); }
+
+    .clock-zone {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 18px;
+      flex: 1 1 auto;
+      max-width: 520px;
+    }
+
+    .clock-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .clock-date { font-size: 0.9rem; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+    .clock-time { font-size: 1.9rem; font-weight: 900; color: #ffffff; letter-spacing: -0.02em; line-height: 1; }
+
+    .active-rules-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-top: 6px;
+    }
+
+    .active-rule-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .active-rule-pill.none {
+      background: rgba(148, 163, 184, 0.16);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .notif-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .storage-banner {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid #fde68a;
+    }
+
+    /* 汎用ボタン */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 700;
+      transition: transform 0.1s, background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-xs { padding: 4px 9px; font-size: 0.72rem; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-navy { background: var(--navy-800); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-700); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-hover); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: var(--amber-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-soft-primary { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn-soft-emerald { background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid #a7f3d0; }
+    .btn-soft-amber { background: var(--amber-soft); color: var(--amber-text); border: 1px solid #fde68a; }
+    .btn-soft-rose { background: var(--rose-soft); color: var(--rose-text); border: 1px solid #fecdd3; }
+
+    /* 退勤完了モーダル用：控えめな小さめ日払いボタン */
+    .btn-daily-pay-subtle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn-daily-pay-subtle:hover {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border-color: #fcd34d;
+    }
+
+    .daily-pay-drawer {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+      font-size: 0.8rem;
+    }
+
+    .link-subtle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-decoration: underline;
+      padding: 2px 4px;
+    }
+    .link-subtle:hover { color: var(--rose); }
+
+    /* =========================================================================
+       メイン画面：スタッフカード一覧
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    .main-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 16px;
+    }
+
+    .main-hint { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+    .legend { display: flex; align-items: center; gap: 14px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .staff-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+    @media (min-width: 900px) { .staff-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 1140px) { .staff-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+    .staff-card {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 144px;
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .staff-card:hover { box-shadow: var(--shadow-md); border-color: #93c5fd; }
+    .staff-card:active { transform: scale(0.97); }
+    .staff-card.state-working { border-color: #34d399; background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%); }
+    .staff-card.state-break { border-color: #fbbf24; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+    .staff-card.state-done { background: #f8fafc; border-color: #cbd5e1; }
+
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+    }
+    .badge-working { background: #d1fae5; color: var(--emerald-text); }
+    .badge-break { background: #fef3c7; color: var(--amber-text); }
+    .badge-done { background: #e2e8f0; color: #334155; }
+    .badge-off { background: #f1f5f9; color: #64748b; }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose-text); }
+
+    .role-tag { font-size: 0.72rem; font-weight: 600; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 76px; }
+    .staff-name { font-size: 1.16rem; font-weight: 800; color: var(--text); margin: 10px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .card-bottom {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      padding-top: 8px; margin-top: 4px;
+      font-size: 0.75rem; font-weight: 700; color: var(--text-muted);
+    }
+
+    .pt-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--gold-soft); color: var(--gold-text);
+      border: 1px solid #fde047;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 800; white-space: nowrap;
+    }
+
+    .app-footer {
+      text-align: center; padding: 14px 16px;
+      font-size: 0.74rem; color: var(--text-light);
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       モーダル共通
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.z-50 { z-index: 50; }
+    .modal-backdrop.z-60 { z-index: 60; }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 540px; max-height: 92vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-card.sm { max-width: 410px; }
+
+    .modal-header {
+      padding: 16px 22px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .modal-close {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 1.1rem;
+    }
+    .modal-close:hover { background: #e2e8f0; color: var(--text); }
+    .modal-body { padding: 20px 22px; overflow-y: auto; }
+    .modal-footer {
+      padding: 14px 22px; background: var(--surface-alt); border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+
+    /* 打刻ボタン */
+    .punch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .punch-btn {
+      padding: 20px 12px; border-radius: 16px; border: 2px solid transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      font-size: 1.06rem; font-weight: 800;
+      transition: transform 0.1s, opacity 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .punch-btn:active:not(:disabled) { transform: scale(0.95); }
+    .punch-btn:disabled { background: #f1f5f9 !important; border-color: #e2e8f0 !important; color: #94a3b8 !important; cursor: not-allowed; opacity: 0.65; box-shadow: none; }
+    .punch-in { background: var(--emerald); color: #fff; }
+    .punch-out { background: var(--rose); color: #fff; }
+    .punch-brk-start { background: var(--amber); color: #fff; }
+    .punch-brk-end { background: var(--primary); color: #fff; }
+
+    .info-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 15px; margin-bottom: 12px;
+    }
+    .info-box-title {
+      font-size: 0.74rem; font-weight: 800; color: var(--text-muted);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* テンキー */
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong); transition: all 0.12s; }
+    .pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 276px; margin: 0 auto; }
+    .key-btn { padding: 14px; border-radius: 14px; background: #f1f5f9; font-size: 1.18rem; font-weight: 800; color: var(--text); }
+    .key-btn:hover { background: #e2e8f0; }
+    .key-btn:active { transform: scale(0.94); }
+
+    /* =========================================================================
+       管理者ダッシュボード
+       ========================================================================= */
+    .admin-screen { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
+    .admin-header {
+      background: var(--navy-900); color: #fff; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .admin-tabs {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; flex-shrink: 0;
+    }
+    .admin-tab-btn {
+      padding: 13px 16px; font-size: 0.86rem; font-weight: 700; color: var(--text-muted);
+      border-bottom: 3px solid transparent; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .admin-tab-btn:hover { color: var(--text); }
+    .admin-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .admin-content { flex: 1; overflow-y: auto; padding: 18px 16px 40px; }
+    .admin-inner { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .panel-title {
+      font-size: 0.98rem; font-weight: 800; color: var(--text);
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .period-bar {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .period-bar-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .period-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .period-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 960px) { .form-grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .input, .select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong);
+      border-radius: 10px; font-size: 0.88rem; color: var(--text); background: var(--surface); outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    /* テーブル */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; white-space: nowrap; text-align: left; }
+    th { background: var(--surface-alt); color: var(--text-muted); font-weight: 800; padding: 10px 11px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 11px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tfoot td { background: #f1f5f9; font-weight: 800; border-top: 2px solid var(--border-strong); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* 曜日トグル */
+    .dow-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dow-btn {
+      width: 38px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      font-size: 0.82rem; font-weight: 800; color: var(--text-muted);
+      transition: all 0.12s;
+    }
+    .dow-btn.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .dow-btn.sun.selected { background: var(--rose); border-color: var(--rose); }
+    .dow-btn.sat.selected { background: #0284c7; border-color: #0284c7; }
+
+    /* 24時間ヒートマップ */
+    .heatmap-table { font-size: 0.72rem; text-align: center; }
+    .heatmap-table th, .heatmap-table td { padding: 6px 4px; border: 1px solid #e2e8f0; min-width: 34px; }
+    .heatmap-table th.hm-day { min-width: 42px; position: sticky; left: 0; background: var(--surface-alt); z-index: 2; }
+    .heatmap-cell { font-weight: 800; }
+
+    /* ランキングバー & プリセット */
+    .rank-bar-bg { width: 120px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .rank-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #eab308); border-radius: 999px; }
+
+    .preset-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-chip {
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 0.75rem; font-weight: 700; border: 1px solid #bfdbfe;
+    }
+    .preset-chip:hover { background: #dbeafe; }
+
+    /* 退勤ポップアップ */
+    .reward-pt-big { font-size: 2.2rem; font-weight: 900; color: var(--amber-hover); line-height: 1.1; margin: 4px 0; }
+    .breakdown-list { text-align: left; font-size: 0.76rem; color: #713f12; margin: 6px 0; padding-left: 16px; }
+    .breakdown-list li { margin-bottom: 2px; }
+
+    /* トースト */
+    .toast-container {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      pointer-events: none; width: 92%; max-width: 480px;
+    }
+    .toast {
+      pointer-events: auto; background: var(--navy-900); color: #fff;
+      padding: 13px 20px; border-radius: 14px; font-size: 0.86rem; font-weight: 700;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.error { background: var(--rose-hover); }
+
+    .text-emerald { color: var(--emerald-text); }
+    .text-amber { color: var(--amber-text); }
+    .text-indigo { color: var(--indigo); }
+    .text-rose { color: var(--rose-text); }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .clock-time { font-size: 1.55rem; }
+      .clock-zone { width: 100%; max-width: none; order: 3; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="storageBanner" class="storage-banner hidden">
+    ⚠ ブラウザのストレージ制限により一時メモリモードで動作中です。ページを閉じるとデータが消えるため、JSONバックアップをご活用ください。
+  </div>
+
+  <!-- =========================================================================
+       ヘッダー：リアルタイム時計・現在適用中のポイントルールバッジ・管理者ボタン
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerCompanyName" class="brand-title">タイムカード＆勤怠管理</h1>
+          <div class="status-summary">
+            <span id="headerWorkingCount"><span class="dot dot-emerald"></span> 勤務中: 0名</span>
+            <span>/</span>
+            <span id="headerBreakCount"><span class="dot dot-amber"></span> 休憩中: 0名</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="clock-zone">
+        <div class="clock-row">
+          <div id="clockDate" class="clock-date tabular-nums">----年--月--日 (-)</div>
+          <div id="clockTime" class="clock-time tabular-nums">--:--:--</div>
+        </div>
+        <div id="activeRulesBar" class="active-rules-bar"></div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="btn btn-navy" title="チャイム音ON/OFF">🔊 音声ON</button>
+        <button onclick="openAdminAuth()" class="btn btn-primary">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          管理者
+          <span id="headerPendingDailyPayBadge" class="notif-pill hidden" title="未支給の日払い申請件数">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       メイン画面：スタッフカード一覧
+       ========================================================================= -->
+  <main class="main-container">
+    <div class="main-topbar">
+      <p class="main-hint">ご自身の名前をタップして打刻してください</p>
+      <div class="legend">
+        <span><span class="dot dot-emerald"></span> 勤務中</span>
+        <span><span class="dot dot-amber"></span> 休憩中</span>
+        <span><span class="dot dot-slate"></span> 未出勤・退勤済</span>
+      </div>
+    </div>
+    <div id="staffGrid" class="staff-grid"></div>
+  </main>
+
+  <footer class="app-footer">
+    共用タイムカード端末モード &bull; 完全オフライン対応 &bull; データはこの端末のブラウザに自動保存されます
+  </footer>
+
+  <!-- =========================================================================
+       モーダル1：打刻モーダル
+       ========================================================================= -->
+  <div id="punchModal" class="modal-backdrop hidden">
+    <div class="modal-card animate-pop">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h2 id="punchStaffName" class="modal-title">スタッフ名</h2>
+            <span id="punchStaffRole" class="badge badge-off">役割</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+            <span id="punchStatusBadge" class="badge">ステータス</span>
+            <span id="punchModalClock" class="tabular-nums font-bold text-muted" style="font-size:0.88rem;">--:--:--</span>
+          </div>
+        </div>
+        <button onclick="closePunchModal()" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="staffPinSection" class="hidden">
+          <p style="text-align:center; font-size:0.88rem; font-weight:700; color:var(--text-muted);">4桁の個人PINコードを入力してください</p>
+          <div id="staffPinDots" class="pin-dots">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          </div>
+          <p id="staffPinError" style="text-align:center; font-size:0.8rem; font-weight:700; color:var(--rose); min-height:20px; margin-bottom:8px;"></p>
+          <div id="staffPinKeypad" class="keypad"></div>
+        </div>
+
+        <div id="punchActionSection">
+          <div class="punch-grid">
+            <button id="btnClockIn" onclick="handlePunch('CLOCK_IN')" class="punch-btn punch-in">
+              <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+              出勤
+            </button>
+            <button id="btnClockOut" onclick="handlePunch('CLOCK_OUT')" class="punch-btn punch-out">
+              <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+              退勤
+            </button>
+            <button id="btnBreakStart" onclick="handlePunch('BREAK_START')" class="punch-btn punch-brk-start">
+              <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              休憩開始
+            </button>
+            <button id="btnBreakEnd" onclick="handlePunch('BREAK_END')" class="punch-btn punch-brk-end">
+              <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              休憩終了
+            </button>
+          </div>
+
+          <div class="info-box">
+            <div class="info-box-title"><span>本日・現在の勤務記録</span></div>
+            <div id="punchTodayHistory" style="font-size:0.83rem;"></div>
+          </div>
+
+          <div class="info-box" style="margin-bottom:0; background:var(--gold-soft); border-color:#fde047;">
+            <div class="info-box-title" style="color:var(--gold-text);">
+              <span>★ 勤務ポイント（当月 / 累計）</span>
+              <span id="punchStaffPoints" class="tabular-nums" style="font-size:0.92rem; font-weight:900;">0 pt / 0 pt</span>
+            </div>
+            <div id="punchRecentPoints" style="font-size:0.77rem; color:#713f12;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       モーダル2：退勤完了＆獲得ポイント・小さめ日払い選択モーダル
+       ========================================================================= -->
+  <div id="clockOutResultModal" class="modal-backdrop z-50 hidden">
+    <div class="modal-card sm animate-pop">
+      <div class="modal-body" style="text-align:center; padding:22px 20px;">
+        <h3 id="resultStaffTitle" style="font-size:1.12rem; font-weight:800; margin-bottom:2px;">お疲れ様でした！</h3>
+        <p id="resultTimeRange" class="tabular-nums" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">--:-- 〜 --:--</p>
+
+        <div class="info-box" style="text-align:left; font-size:0.82rem; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span class="text-muted">実働 / 休憩</span><strong id="resultWorkBreakTime" class="tabular-nums">0:00 / 0:00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span class="text-muted">残業 / 深夜</span><strong id="resultExtraTime" class="tabular-nums">0:00 / 0:00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-top:1px dashed var(--border-strong); padding-top:5px; margin-top:4px;">
+            <span class="text-muted">本日の概算給与</span><strong id="resultDailyWage" class="tabular-nums text-indigo">¥0</strong>
+          </div>
+        </div>
+
+        <div class="info-box" style="background:var(--gold-soft); border-color:#fde047; margin-bottom:14px;">
+          <div style="font-size:0.76rem; font-weight:800; color:var(--gold-text);">今回獲得した勤務ポイント</div>
+          <div id="resultEarnedPt" class="reward-pt-big tabular-nums">+0 pt</div>
+          <ul id="resultBreakdownList" class="breakdown-list"></ul>
+          <div style="border-top:1px dashed #eab308; padding-top:6px; font-size:0.8rem; font-weight:800; color:#713f12;">
+            累計ポイント：<span id="resultTotalPt" class="tabular-nums">0 pt</span>
+          </div>
+        </div>
+
+        <!-- メインの大きな閉じるボタン -->
+        <button onclick="closeClockOutResultModal()" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;">閉じる（完了）</button>
+
+        <!-- 控えめな小さめ「日払いを希望する」エリア -->
+        <div id="dailyPaySection" style="margin-top:12px;">
+          <!-- 未申請・閉じた状態：小さめのボタン -->
+          <div id="dailyPayTriggerWrap">
+            <button type="button" onclick="toggleDailyPayDrawer()" class="btn-daily-pay-subtle">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              日払いを希望する
+            </button>
+          </div>
+
+          <!-- 展開されたコンパクトな日払い申請エリア -->
+          <div id="dailyPayDrawer" class="daily-pay-drawer hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:800; color:var(--text);">日払い申請</span>
+              <span id="dailyPayMaxHint" class="tabular-nums" style="font-size:0.72rem; color:var(--text-muted);">上限 ¥0</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="font-weight:800; color:var(--text-muted);">¥</span>
+              <input type="number" id="dailyPayAmountInput" min="1" step="100" class="input tabular-nums" style="padding:6px 8px; font-size:0.86rem; font-weight:800;">
+              <button type="button" onclick="submitDailyPayRequest()" class="btn btn-sm btn-amber">申請する</button>
+            </div>
+            <p id="dailyPayError" style="font-size:0.72rem; font-weight:700; color:var(--rose);"></p>
+          </div>
+
+          <!-- 申請済み状態：控えめなバッジ＋取消小リンク -->
+          <div id="dailyPayRequestedWrap" class="hidden" style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <span id="dailyPayRequestedBadge" class="badge badge-break tabular-nums">日払い申請済み（¥0）</span>
+            <button type="button" onclick="cancelDailyPayRequest()" class="link-subtle">申請を取り消す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       モーダル3：管理者PIN認証
+       ========================================================================= -->
+  <div id="adminAuthModal" class="modal-backdrop z-50 hidden">
+    <div class="modal-card sm animate-pop">
+      <div class="modal-header">
+        <h2 class="modal-title">管理者認証</h2>
+        <button onclick="closeAdminAuth()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="text-align:center; font-size:0.8rem; color:var(--text-muted);">管理者PINを入力してください（初期値: 0000）</p>
+        <div id="adminPinDots" class="pin-dots">
+          <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+        </div>
+        <p id="adminPinError" style="text-align:center; font-size:0.8rem; font-weight:700; color:var(--rose); min-height:20px; margin-bottom:8px;"></p>
+        <div id="adminPinKeypad" class="keypad"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       管理者ダッシュボード（5タブ構成）
+       ========================================================================= -->
+  <div id="adminDashboard" class="admin-screen hidden">
+    <div class="admin-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="background:var(--primary); padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800;">管理者モード</span>
+        <h2 style="font-size:1.02rem; font-weight:800;">勤怠・給与・ポイント・日払い管理</h2>
+      </div>
+      <button onclick="closeAdminDashboard()" class="btn btn-navy">打刻画面へ戻る</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button id="tabBtn-summary" onclick="switchAdminTab('summary')" class="admin-tab-btn">1. 集計・給与</button>
+      <button id="tabBtn-logs" onclick="switchAdminTab('logs')" class="admin-tab-btn">
+        2. 勤怠履歴・修正
+        <span id="tabPendingDailyPayBadge" class="notif-pill hidden">0</span>
+      </button>
+      <button id="tabBtn-points" onclick="switchAdminTab('points')" class="admin-tab-btn">3. 勤務ポイント</button>
+      <button id="tabBtn-staff" onclick="switchAdminTab('staff')" class="admin-tab-btn">4. スタッフ管理</button>
+      <button id="tabBtn-settings" onclick="switchAdminTab('settings')" class="admin-tab-btn">5. 設定・バックアップ</button>
+    </div>
+
+    <div class="admin-content">
+      <div class="admin-inner">
+
+        <!-- 共通：集計期間・締め日コントロールバー（集計・勤怠・ポイントタブで表示） -->
+        <div id="globalPeriodBar" class="period-bar">
+          <div class="period-bar-row">
+            <div class="period-controls">
+              <div id="periodMonthGroup" style="display:flex; align-items:center; gap:4px;">
+                <button type="button" onclick="shiftPeriodMonth(-1)" class="btn btn-sm btn-outline" title="前月度">◀</button>
+                <input type="month" id="periodMonthInput" onchange="onPeriodControlChange()" class="input tabular-nums" style="width:auto; padding:6px 10px; font-weight:700;">
+                <button type="button" onclick="shiftPeriodMonth(1)" class="btn btn-sm btn-outline" title="翌月度">▶</button>
+              </div>
+              <select id="periodCutoffSelect" onchange="onPeriodControlChange()" class="select" style="width:auto; padding:7px 10px; font-weight:700;">
+                <option value="last">末日締め（1日〜末日）</option>
+                <option value="25">25日締め（前月26日〜当月25日）</option>
+                <option value="20">20日締め（前月21日〜当月20日）</option>
+                <option value="15">15日締め（前月16日〜当月15日）</option>
+                <option value="10">10日締め（前月11日〜当月10日）</option>
+                <option value="5">5日締め（前月6日〜当月5日）</option>
+                <option value="custom_day">任意の日付指定（1〜30日）</option>
+                <option value="custom_range">自由期間指定（開始〜終了日）</option>
+              </select>
+              <div id="periodCustomDayWrap" class="hidden" style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="periodCustomDayInput" min="1" max="30" value="20" onchange="onPeriodControlChange()" class="input tabular-nums" style="width:68px; padding:6px 8px;">
+                <span style="font-size:0.8rem; font-weight:700;">日締め</span>
+              </div>
+              <div id="periodCustomRangeWrap" class="hidden" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <input type="date" id="periodRangeStart" onchange="onPeriodControlChange()" class="input tabular-nums" style="width:auto; padding:6px 8px;">
+                <span style="font-weight:700;">〜</span>
+                <input type="date" id="periodRangeEnd" onchange="onPeriodControlChange()" class="input tabular-nums" style="width:auto; padding:6px 8px;">
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <button type="button" onclick="saveCurrentCutoffAsDefault()" class="btn btn-sm btn-outline">この締め日をデフォルト保存</button>
+              <button type="button" onclick="openExportModal('summary')" class="btn btn-sm btn-emerald">集計CSV出力（締め日確認）</button>
+            </div>
+          </div>
+          <div class="period-bar-row">
+            <span id="periodDisplayBadge" class="period-badge tabular-nums">対象期間：----/--/-- 〜 ----/--/--</span>
+            <span style="font-size:0.74rem; color:var(--text-muted);">※出勤日ベースで対象期間内の勤怠・給与・ポイント・日払いをリアルタイム集計します</span>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             タブ1：集計・給与
+             =================================================================== -->
+        <section id="adminTab-summary" class="admin-tab-panel">
+          <div class="panel toolbar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span id="summaryPtModeBadge" class="badge badge-off"></span>
+              <span id="summaryDailyPayModeBadge" class="badge badge-off"></span>
+            </div>
+            <button onclick="openExportModal('summary')" class="btn btn-emerald">給与・日払い集計CSV出力</button>
+          </div>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>氏名</th>
+                  <th class="text-right">出勤</th>
+                  <th class="text-right">総実働</th>
+                  <th class="text-right text-amber">残業</th>
+                  <th class="text-right text-indigo">深夜</th>
+                  <th class="text-right">基本給</th>
+                  <th class="text-right">残業・深夜手当</th>
+                  <th class="text-right">交通費</th>
+                  <th id="thPointPay" class="text-right" style="color:var(--gold-text);">pt手当</th>
+                  <th class="text-right">総支給額</th>
+                  <th class="text-right text-emerald">日払い支給済</th>
+                  <th class="text-right text-amber">日払い申請中</th>
+                  <th class="text-right" style="background:#eef2ff; color:var(--indigo);">差引支給額</th>
+                  <th class="text-right" style="color:var(--gold-text);">期間pt</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody" class="tabular-nums"></tbody>
+              <tfoot id="summaryTableFoot" class="tabular-nums"></tfoot>
+            </table>
+          </div>
+          <p style="font-size:0.76rem; color:var(--text-muted); margin-top:8px;">※未退勤のレコードは集計対象外です。差引支給額は「総支給額 − 控除対象の日払い額」です。</p>
+        </section>
+
+        <!-- ===================================================================
+             タブ2：勤怠履歴・修正（日払いステータス管理連動）
+             =================================================================== -->
+        <section id="adminTab-logs" class="admin-tab-panel hidden">
+          <div class="panel toolbar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <label style="font-size:0.82rem; font-weight:800;">スタッフ</label>
+              <select id="logsStaffFilter" onchange="renderLogsTab()" class="select" style="width:auto;"></select>
+              <label style="font-size:0.82rem; font-weight:800;">日払い絞込</label>
+              <select id="logsDailyPayFilter" onchange="renderLogsTab()" class="select" style="width:auto;">
+                <option value="ALL">すべて</option>
+                <option value="requested">日払い申請中（未支給）</option>
+                <option value="paid">日払い済</option>
+                <option value="any">日払いあり（申請中＋済）</option>
+              </select>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button onclick="openExportModal('detail')" class="btn btn-emerald">勤怠明細CSV出力</button>
+              <button onclick="openRecordModal(null)" class="btn btn-primary">+ 打刻を手動追加</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>出勤日</th>
+                  <th>スタッフ</th>
+                  <th>出勤〜退勤</th>
+                  <th class="text-right">実働 / 休憩</th>
+                  <th class="text-right">残業 / 深夜</th>
+                  <th class="text-right" style="color:var(--gold-text);">獲得pt</th>
+                  <th class="text-right">概算給与</th>
+                  <th>日払いステータス</th>
+                  <th class="text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody" class="tabular-nums"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             タブ3：勤務ポイント
+             =================================================================== -->
+        <section id="adminTab-points" class="admin-tab-panel hidden">
+          <div class="panel">
+            <div class="panel-title">
+              <span>A. 曜日・時間帯別ポイントルール管理</span>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button onclick="confirmRecalculatePeriodPoints()" class="btn btn-sm btn-soft-emerald">対象期間の自動ptを一括再計算</button>
+                <button onclick="openRuleModal(null)" class="btn btn-sm btn-primary">+ ルールを追加</button>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-center">有効</th>
+                    <th>ルール名</th>
+                    <th>対象曜日</th>
+                    <th>時間帯</th>
+                    <th>付与タイプ</th>
+                    <th class="text-right">付与pt</th>
+                    <th class="text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="rulesTableBody" class="tabular-nums"></tbody>
+              </table>
+            </div>
+
+            <div class="info-box" style="margin-bottom:16px;">
+              <div class="info-box-title"><span>ポイント計算方式・端数処理・基本pt設定</span></div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>重複ルールの適用方式</label>
+                  <select id="ptOverlapMode" class="select" onchange="savePointEngineSettings()">
+                    <option value="max">最大値優先（時間レート最大1つ＋固定ボーナス加算）</option>
+                    <option value="sum">合算（該当する有効ルールをすべて加算）</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>ポイント端数処理</label>
+                  <select id="ptRoundingMode" class="select" onchange="savePointEngineSettings()">
+                    <option value="round">四捨五入（整数）</option>
+                    <option value="floor">切り捨て（整数）</option>
+                    <option value="ceil">切り上げ（整数）</option>
+                    <option value="decimal1">小数第1位まで</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>出勤基本pt（1勤務固定・任意）</label>
+                  <input type="number" id="ptBaseShift" min="0" step="1" class="input tabular-nums" onchange="savePointEngineSettings()">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <h4 style="font-size:0.86rem; font-weight:800;">曜日×24時間ポイントマップ（適用時間レート pt/時）</h4>
+                <span style="font-size:0.74rem; color:var(--text-muted);">※色の濃淡で時間あたりポイントの高低をリアルタイム表示</span>
+              </div>
+              <div class="table-wrap">
+                <table class="heatmap-table tabular-nums">
+                  <thead id="heatmapHead"></thead>
+                  <tbody id="heatmapBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:16px;">
+            <div class="panel">
+              <div class="panel-title">
+                <span>B. ポイントランキング</span>
+                <div style="display:flex; gap:6px;">
+                  <button id="rankModeMonthBtn" onclick="setRankMode('month')" class="btn btn-sm btn-primary">対象期間pt</button>
+                  <button id="rankModeTotalBtn" onclick="setRankMode('total')" class="btn btn-sm btn-outline">累計pt</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center">順位</th>
+                      <th>スタッフ</th>
+                      <th class="text-right" id="rankValueColHead">対象期間pt</th>
+                      <th>バランス</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pointsRankingBody" class="tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">C. 手動ポイント付与・調整</div>
+              <div class="field">
+                <label>対象スタッフ</label>
+                <select id="manualPtStaff" class="select"></select>
+              </div>
+              <div class="preset-group">
+                <button type="button" onclick="applyPtPreset(50, '急なシフト協力')" class="preset-chip">急なシフト協力 +50pt</button>
+                <button type="button" onclick="applyPtPreset(30, 'クローズ作業')" class="preset-chip">クローズ作業 +30pt</button>
+                <button type="button" onclick="applyPtPreset(30, '早朝対応')" class="preset-chip">早朝対応 +30pt</button>
+                <button type="button" onclick="applyPtPreset(20, '清掃・衛生貢献')" class="preset-chip">清掃・衛生貢献 +20pt</button>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>増減ポイント（マイナス可）</label>
+                  <input type="number" id="manualPtAmount" step="0.1" class="input tabular-nums" placeholder="例: 50">
+                </div>
+                <div class="field">
+                  <label>理由・メモ</label>
+                  <input type="text" id="manualPtReason" class="input" placeholder="例: 急なシフト協力">
+                </div>
+              </div>
+              <button onclick="submitManualPoint()" class="btn btn-primary" style="width:100%;">手動ポイントを登録する</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-title">
+              <span>D. ポイント履歴（対象期間内）</span>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <select id="ptHistoryStaffFilter" onchange="renderPointsHistoryTable()" class="select" style="width:auto; padding:6px 10px; font-size:0.82rem;"></select>
+                <button onclick="openExportModal('points')" class="btn btn-sm btn-emerald">ポイント履歴CSV出力</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>日時</th>
+                    <th>スタッフ</th>
+                    <th>種別</th>
+                    <th class="text-right">増減pt</th>
+                    <th>理由・内訳</th>
+                    <th class="text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="pointsHistoryBody" class="tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             タブ4：スタッフ管理
+             =================================================================== -->
+        <section id="adminTab-staff" class="admin-tab-panel hidden">
+          <div class="panel toolbar">
+            <p style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">個人PIN（4桁）を設定したスタッフのみ、打刻時にPIN入力が要求されます。</p>
+            <button onclick="openStaffEditModal(null)" class="btn btn-primary">+ スタッフ追加</button>
+          </div>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th class="text-center">表示順</th>
+                  <th>氏名</th>
+                  <th>役割</th>
+                  <th class="text-right">時給</th>
+                  <th class="text-right">交通費/日</th>
+                  <th class="text-center">個人PIN</th>
+                  <th class="text-right">累計pt</th>
+                  <th class="text-center">有効/無効</th>
+                  <th class="text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="staffManageTableBody" class="tabular-nums"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             タブ5：設定・バックアップ（日払い設定セクション含む）
+             =================================================================== -->
+        <section id="adminTab-settings" class="admin-tab-panel hidden">
+          <div class="form-grid-2">
+            <div class="panel">
+              <div class="panel-title">基本・給与・ポイント設定</div>
+              <div class="field">
+                <label>店舗・会社名（ヘッダー表示）</label>
+                <input type="text" id="setCompanyName" class="input">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>管理者PIN（4桁）</label>
+                  <input type="text" id="setAdminPin" maxlength="4" class="input tabular-nums">
+                </div>
+                <div class="field">
+                  <label>法定労働時間（時間/日）</label>
+                  <input type="number" id="setStatutoryHours" min="1" max="24" step="0.5" class="input tabular-nums">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>デフォルト締め日</label>
+                  <select id="setDefaultCutoffType" onchange="toggleSettingsCustomDay()" class="select">
+                    <option value="last">末日締め（1日〜末日）</option>
+                    <option value="25">25日締め</option>
+                    <option value="20">20日締め</option>
+                    <option value="15">15日締め</option>
+                    <option value="10">10日締め</option>
+                    <option value="5">5日締め</option>
+                    <option value="custom_day">任意の日付指定</option>
+                  </select>
+                </div>
+                <div id="setCustomDayField" class="field hidden">
+                  <label>任意締め日（1〜30日）</label>
+                  <input type="number" id="setDefaultCutoffDay" min="1" max="30" class="input tabular-nums">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>残業割増率（%）</label>
+                  <input type="number" id="setOvertimeRate" min="0" max="100" class="input tabular-nums">
+                </div>
+                <div class="field">
+                  <label>深夜割増率（% / 22時〜翌5時）</label>
+                  <input type="number" id="setNightRate" min="0" max="100" class="input tabular-nums">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>ポイントの給与連動</label>
+                  <select id="setPointPayrollMode" class="select">
+                    <option value="record">OFF（記録・評価用）</option>
+                    <option value="payroll">ON（期間獲得ptを給与に自動加算）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>給与換算単価（1ptあたり円）</label>
+                  <input type="number" id="setPointYenRate" min="0" class="input tabular-nums">
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px; margin:10px 0 14px;">
+                <label style="display:flex; align-items:center; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+                  <span>スタッフカードに保有ポイント（★ XXX pt）を表示</span>
+                  <input type="checkbox" id="setShowPointsOnCard" style="width:18px; height:18px;">
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+                  <span>打刻チャイム音を有効にする</span>
+                  <input type="checkbox" id="setSoundEnabled" style="width:18px; height:18px;">
+                </label>
+              </div>
+              <button onclick="saveSettingsForm()" class="btn btn-primary" style="width:100%;">基本・日払い設定を保存する</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <!-- 日払い設定パネル -->
+              <div class="panel">
+                <div class="panel-title">日払い設定</div>
+                <label style="display:flex; align-items:center; justify-content:space-between; font-size:0.84rem; font-weight:700; margin-bottom:12px;">
+                  <span>退勤後の日払い申請機能を有効にする</span>
+                  <input type="checkbox" id="setDailyPayEnabled" style="width:18px; height:18px;">
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; font-size:0.84rem; font-weight:700; margin-bottom:12px;">
+                  <span>当日日払い額に交通費を含める</span>
+                  <input type="checkbox" id="setDailyPayIncludeTransport" style="width:18px; height:18px;">
+                </label>
+                <div class="field-row">
+                  <div class="field">
+                    <label>日払い計算時の丸め単位</label>
+                    <select id="setDailyPayRounding" class="select">
+                      <option value="1">1円単位そのまま</option>
+                      <option value="100">100円単位切り捨て</option>
+                      <option value="1000">1,000円単位切り捨て</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>1日あたりの上限額（0＝上限なし）</label>
+                    <input type="number" id="setDailyPayMaxAmount" min="0" step="1000" class="input tabular-nums">
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:12px;">
+                  <label>差引支給額からの控除対象</label>
+                  <select id="setDailyPayDeductMode" class="select">
+                    <option value="paid_only">支給済のみ控除</option>
+                    <option value="paid_and_requested">申請中＋支給済を控除</option>
+                  </select>
+                </div>
+                <button onclick="saveSettingsForm()" class="btn btn-primary" style="width:100%;">設定を保存する</button>
+              </div>
+
+              <!-- サンプルデータ＆JSONバックアップ -->
+              <div class="panel">
+                <div class="panel-title">サンプルデータ＆JSONバックアップ</div>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+                  前月後半〜当月の2ヶ月分（日またぎ深夜・土日・複数休憩・日払い申請中＆支給済を含む）を一括生成して動作確認できます。
+                </p>
+                <button onclick="confirmGenerateSampleData()" class="btn btn-soft-emerald" style="width:100%; margin-bottom:12px;">サンプルデータ一括生成（2ヶ月分）</button>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button onclick="exportBackupJSON()" class="btn btn-sm btn-navy">JSONエクスポート</button>
+                  <label class="btn btn-sm btn-outline" style="cursor:pointer;">
+                    JSONインポート
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                  </label>
+                  <button onclick="confirmResetAllData()" class="btn btn-sm btn-soft-rose">全データ初期化</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       モーダル4：曜日・時間帯別ポイントルール編集
+       ========================================================================= -->
+  <div id="ruleEditModal" class="modal-backdrop z-50 hidden">
+    <div class="modal-card animate-pop">
+      <div class="modal-header">
+        <h3 id="ruleModalTitle" class="modal-title">ポイントルール編集</h3>
+        <button onclick="closeRuleModal()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editRuleId">
+        <div class="field">
+          <label>ルール名（必須）</label>
+          <input type="text" id="editRuleName" class="input" placeholder="例: 平日 ピーク・夜間">
+        </div>
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+            <label>対象曜日</label>
+            <div style="display:flex; gap:4px;">
+              <button type="button" onclick="selectRuleDays([1,2,3,4,5])" class="btn btn-xs btn-outline">平日</button>
+              <button type="button" onclick="selectRuleDays([0,6])" class="btn btn-xs btn-outline">土日</button>
+              <button type="button" onclick="selectRuleDays([0,1,2,3,4,5,6])" class="btn btn-xs btn-outline">全曜日</button>
+            </div>
+          </div>
+          <div id="ruleDowGroup" class="dow-group"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>開始時刻</label>
+            <input type="time" id="editRuleStart" class="input tabular-nums" value="09:00">
+          </div>
+          <div class="field">
+            <label>終了時刻（日またぎ可：例 05:00）</label>
+            <input type="time" id="editRuleEnd" class="input tabular-nums" value="17:00">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>付与タイプ</label>
+            <select id="editRuleType" class="select" onchange="toggleRuleMinMinsField()">
+              <option value="hourly">時間レート（pt / 時）</option>
+              <option value="bonus">時間帯勤務ボーナス（固定pt）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>付与ポイント数</label>
+            <input type="number" id="editRulePoints" min="0" step="0.5" class="input tabular-nums" value="10">
+          </div>
+        </div>
+        <div id="ruleMinMinsWrap" class="field hidden">
+          <label>ボーナス支給の最低勤務分数（分以上）</label>
+          <input type="number" id="editRuleMinMins" min="1" step="5" class="input tabular-nums" value="60">
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; margin-top:4px;">
+          <input type="checkbox" id="editRuleEnabled" checked style="width:18px; height:18px;">
+          <span>このルールを有効にする</span>
+        </label>
+        <p id="editRuleError" style="font-size:0.8rem; font-weight:700; color:var(--rose); margin-top:8px;"></p>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeRuleModal()" class="btn btn-outline">キャンセル</button>
+        <button onclick="saveRuleForm()" class="btn btn-primary">ルールを保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       モーダル5：打刻レコード編集・新規追加（日払い編集対応）
+       ========================================================================= -->
+  <div id="recordEditModal" class="modal-backdrop z-50 hidden">
+    <div class="modal-card animate-pop">
+      <div class="modal-header">
+        <h3 id="recordModalTitle" class="modal-title">打刻レコード編集</h3>
+        <button onclick="closeRecordModal()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editRecId">
+        <div class="field">
+          <label>スタッフ</label>
+          <select id="editRecStaff" class="select"></select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>出勤日時（必須）</label>
+            <input type="datetime-local" id="editRecClockIn" class="input">
+          </div>
+          <div class="field">
+            <label>退勤日時（未退勤は空）</label>
+            <input type="datetime-local" id="editRecClockOut" class="input">
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label>休憩記録（複数回対応）</label>
+            <button type="button" onclick="addBreakRowToForm()" class="btn btn-xs btn-soft-primary">+ 休憩を追加</button>
+          </div>
+          <div id="editRecBreaksList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>日払いステータス</label>
+            <select id="editRecDailyPayStatus" class="select">
+              <option value="none">なし</option>
+              <option value="requested">日払い申請中（未支給）</option>
+              <option value="paid">日払い支給済</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>日払い金額（円）</label>
+            <input type="number" id="editRecDailyPayAmount" min="0" step="100" class="input tabular-nums" value="0">
+          </div>
+        </div>
+        <div class="field">
+          <label>メモ</label>
+          <input type="text" id="editRecMemo" class="input" placeholder="打刻忘れ修正など">
+        </div>
+        <p id="editRecError" style="font-size:0.8rem; font-weight:700; color:var(--rose);"></p>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeRecordModal()" class="btn btn-outline">キャンセル</button>
+        <button onclick="saveRecordForm()" class="btn btn-primary">保存（自動ptも即同期）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       モーダル6：スタッフ編集・新規追加
+       ========================================================================= -->
+  <div id="staffEditModal" class="modal-backdrop z-50 hidden">
+    <div class="modal-card sm animate-pop">
+      <div class="modal-header">
+        <h3 id="staffEditModalTitle" class="modal-title">スタッフ編集</h3>
+        <button onclick="closeStaffEditModal()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editStaffId">
+        <div class="field-row">
+          <div class="field">
+            <label>氏名（必須）</label>
+            <input type="text" id="editStaffName" class="input" placeholder="例: 佐藤 健太">
+          </div>
+          <div class="field">
+            <label>表示順</label>
+            <input type="number" id="editStaffOrder" min="1" class="input tabular-nums" value="1">
+          </div>
+        </div>
+        <div class="field">
+          <label>役割・役職</label>
+          <input type="text" id="editStaffRole" class="input" placeholder="例: 社員 / アルバイト">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>時給（円）</label>
+            <input type="number" id="editStaffWage" min="0" step="10" class="input tabular-nums">
+          </div>
+          <div class="field">
+            <label>日額交通費（円）</label>
+            <input type="number" id="editStaffTransport" min="0" step="10" class="input tabular-nums">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>個人PIN（4桁・任意）</label>
+            <input type="text" id="editStaffPin" maxlength="4" placeholder="未設定" class="input tabular-nums">
+          </div>
+          <div class="field" style="justify-content:center;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:16px;">
+              <input type="checkbox" id="editStaffActive" checked style="width:18px; height:18px;">
+              <span>打刻画面に表示</span>
+            </label>
+          </div>
+        </div>
+        <p id="editStaffError" style="font-size:0.8rem; font-weight:700; color:var(--rose);"></p>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeStaffEditModal()" class="btn btn-outline">キャンセル</button>
+        <button onclick="saveStaffForm()" class="btn btn-primary">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       モーダル7：集計CSV出力確認＆締め日変更モーダル
+       ========================================================================= -->
+  <div id="exportModal" class="modal-backdrop z-50 hidden">
+    <div class="modal-card animate-pop">
+      <div class="modal-header">
+        <h3 class="modal-title">集計CSV出力（締め日・期間確認）</h3>
+        <button onclick="closeExportModal()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>出力するCSVの種類</label>
+          <select id="expType" onchange="refreshExportPreview()" class="select">
+            <option value="summary">1. 給与・日払い・ポイント集計CSV（スタッフ別合計）</option>
+            <option value="detail">2. 勤怠明細CSV（期間内の全打刻＆日払いステータス）</option>
+            <option value="points">3. 勤務ポイント履歴CSV（自動＋手動付与）</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field" id="expMonthWrap">
+            <label>対象年月度</label>
+            <input type="month" id="expMonth" onchange="refreshExportPreview()" class="input tabular-nums">
+          </div>
+          <div class="field">
+            <label>締め日設定</label>
+            <select id="expCutoffType" onchange="refreshExportPreview()" class="select">
+              <option value="last">末日締め（1日〜末日）</option>
+              <option value="25">25日締め</option>
+              <option value="20">20日締め</option>
+              <option value="15">15日締め</option>
+              <option value="10">10日締め</option>
+              <option value="5">5日締め</option>
+              <option value="custom_day">任意の日付指定（1〜30日）</option>
+              <option value="custom_range">自由期間指定</option>
+            </select>
+          </div>
+        </div>
+        <div id="expCustomDayWrap" class="field hidden">
+          <label>任意締め日（1〜30日）</label>
+          <input type="number" id="expCustomDay" min="1" max="30" value="20" onchange="refreshExportPreview()" class="input tabular-nums">
+        </div>
+        <div id="expCustomRangeWrap" class="field-row hidden">
+          <div class="field">
+            <label>開始日</label>
+            <input type="date" id="expRangeStart" onchange="refreshExportPreview()" class="input tabular-nums">
+          </div>
+          <div class="field">
+            <label>終了日</label>
+            <input type="date" id="expRangeEnd" onchange="refreshExportPreview()" class="input tabular-nums">
+          </div>
+        </div>
+
+        <div class="info-box" style="background:var(--primary-soft); border-color:#bfdbfe; margin-top:8px;">
+          <div class="info-box-title" style="color:var(--primary);"><span>出力対象プレビュー</span></div>
+          <div id="expPreviewPeriod" style="font-size:0.9rem; font-weight:800; color:var(--text); margin-bottom:4px;" class="tabular-nums"></div>
+          <div id="expPreviewFilename" style="font-size:0.75rem; color:var(--text-muted); word-break:break-all;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeExportModal()" class="btn btn-outline">キャンセル</button>
+        <button onclick="executeExportCSV()" class="btn btn-emerald">この期間でCSVをダウンロード</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       汎用確認ダイアログ（alert/confirm代替）
+       ========================================================================= -->
+  <div id="confirmDialog" class="modal-backdrop z-60 hidden">
+    <div class="modal-card sm animate-pop">
+      <div class="modal-body" style="padding:22px;">
+        <h3 id="confirmTitle" style="font-size:1.05rem; font-weight:800; margin-bottom:8px;">確認</h3>
+        <p id="confirmMessage" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button onclick="closeConfirmDialog()" class="btn btn-outline">キャンセル</button>
+          <button id="confirmOkBtn" class="btn btn-primary">実行する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * GitHub Pages完全対応 タイムカード＆給与・勤務ポイント・日払い管理アプリ
+     * =========================================================================
+     */
+
+    // グローバルエラーガード
+    window.onerror = function (msg) {
+      try { showToast('処理中にエラーが発生しました: ' + String(msg).slice(0, 60), 'error'); } catch (e) {}
+      return true;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      try { showToast('非同期処理エラー: ' + String(e.reason || '').slice(0, 60), 'error'); } catch (err) {}
+    });
+
+    // localStorage保護ラッパー（プライベートブラウズ等はメモリフォールバック）
+    const safeStorage = (function () {
+      let memoryStore = {};
+      let isFallback = false;
+      try {
+        const testKey = '__tc_storage_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+      } catch (e) {
+        isFallback = true;
+      }
+      return {
+        isFallback: function () { return isFallback; },
+        getItem: function (key) {
+          if (!isFallback) {
+            try { return window.localStorage.getItem(key); } catch (e) { isFallback = true; }
+          }
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        },
+        setItem: function (key, val) {
+          if (!isFallback) {
+            try { window.localStorage.setItem(key, val); return true; } catch (e) { isFallback = true; }
+          }
+          memoryStore[key] = String(val);
+          return false;
+        }
+      };
+    })();
+
+    const STORAGE_KEY = 'workplace_timecard_ghpages_v2';
+    const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+    const DEFAULT_DATA = {
+      settings: {
+        companyName: 'タイムカード＆勤怠管理',
+        adminPin: '0000',
+        soundEnabled: true,
+        showPointsOnCard: true,
+        statutoryHours: 8,
+        overtimeRate: 25,
+        nightRate: 25,
+        pointPayrollMode: 'record', // 'record' | 'payroll'
+        pointYenRate: 10,
+        pointOverlapMode: 'max',    // 'max' | 'sum'
+        pointRoundingMode: 'round', // 'round' | 'floor' | 'ceil' | 'decimal1'
+        baseShiftPoints: 0,
+        defaultCutoffType: 'last',  // 'last' | '25' | '20' | '15' | '10' | '5' | 'custom_day'
+        defaultCutoffDay: 20,
+        // 日払い設定
+        dailyPayEnabled: true,
+        dailyPayIncludeTransport: true,
+        dailyPayRounding: 1,        // 1 | 100 | 1000
+        dailyPayMaxAmount: 0,       // 0 = 上限なし
+        dailyPayDeductMode: 'paid_only' // 'paid_only' | 'paid_and_requested'
+      },
+      staff: [
+        { id: 'st_01', order: 1, name: '佐藤 健太', role: '店長', hourlyWage: 1400, dailyTransport: 600, pin: '', active: true },
+        { id: 'st_02', order: 2, name: '鈴木 美咲', role: '副店長', hourlyWage: 1350, dailyTransport: 500, pin: '', active: true },
+        { id: 'st_03', order: 3, name: '高橋 翔太', role: '社員', hourlyWage: 1300, dailyTransport: 500, pin: '', active: true },
+        { id: 'st_04', order: 4, name: '田中 結衣', role: 'リーダー', hourlyWage: 1250, dailyTransport: 400, pin: '', active: true },
+        { id: 'st_05', order: 5, name: '伊藤 大輔', role: 'スタッフ', hourlyWage: 1200, dailyTransport: 400, pin: '', active: true },
+        { id: 'st_06', order: 6, name: '渡辺 陽菜', role: 'スタッフ', hourlyWage: 1150, dailyTransport: 400, pin: '', active: true },
+        { id: 'st_07', order: 7, name: '山本 拓海', role: 'スタッフ', hourlyWage: 1150, dailyTransport: 300, pin: '', active: true },
+        { id: 'st_08', order: 8, name: '中村 さくら', role: 'アルバイト', hourlyWage: 1100, dailyTransport: 300, pin: '', active: true },
+        { id: 'st_09', order: 9, name: '小林 蓮', role: 'アルバイト', hourlyWage: 1100, dailyTransport: 300, pin: '', active: true },
+        { id: 'st_10', order: 10, name: '加藤 葵', role: 'アルバイト', hourlyWage: 1100, dailyTransport: 300, pin: '', active: true }
+      ],
+      pointRules: [
+        { id: 'rl_01', name: '平日基本', days: [1, 2, 3, 4, 5], startTime: '05:00', endTime: '22:00', type: 'hourly', points: 10, minMinutes: 60, enabled: true },
+        { id: 'rl_02', name: '平日深夜', days: [1, 2, 3, 4, 5], startTime: '22:00', endTime: '05:00', type: 'hourly', points: 25, minMinutes: 60, enabled: true },
+        { id: 'rl_03', name: '土日アップ', days: [0, 6], startTime: '00:00', endTime: '00:00', type: 'hourly', points: 20, minMinutes: 60, enabled: true },
+        { id: 'rl_04', name: '金曜深夜ボーナス', days: [5], startTime: '22:00', endTime: '05:00', type: 'bonus', points: 50, minMinutes: 120, enabled: true }
+      ],
+      records: [],
+      pointLogs: []
+    };
+
+    let appData = null;
+    let currentPunchStaffId = null;
+    let currentClockOutRecordId = null;
+    let currentClockOutMaxDailyPay = 0;
+    let staffPinBuffer = '';
+    let adminPinBuffer = '';
+    let confirmCallback = null;
+    let rankMode = 'month';
+    let editingRuleDays = [];
+    let currentAdminTab = 'summary';
+    let periodState = { ym: '', cutoffType: 'last', customDay: 20, rangeStart: '', rangeEnd: '' };
+
+    // -------------------------------------------------------------------------
+    // データ読み書き
+    // -------------------------------------------------------------------------
+    function loadData() {
+      try {
+        const raw = safeStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = {
+            settings: Object.assign({}, DEFAULT_DATA.settings, parsed.settings || {}),
+            staff: Array.isArray(parsed.staff) ? parsed.staff : JSON.parse(JSON.stringify(DEFAULT_DATA.staff)),
+            pointRules: Array.isArray(parsed.pointRules) ? parsed.pointRules : JSON.parse(JSON.stringify(DEFAULT_DATA.pointRules)),
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+            pointLogs: Array.isArray(parsed.pointLogs) ? parsed.pointLogs : []
+          };
+        } else {
+          appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveData();
+        }
+      } catch (e) {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+      if (safeStorage.isFallback()) {
+        const b = document.getElementById('storageBanner');
+        if (b) b.classList.remove('hidden');
+      }
+    }
+
+    function saveData() {
+      try {
+        const ok = safeStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        if (!ok && safeStorage.isFallback()) {
+          const b = document.getElementById('storageBanner');
+          if (b) b.classList.remove('hidden');
+        }
+      } catch (e) {
+        showToast('データ保存に失敗しました', 'error');
+      }
+      updatePendingDailyPayBadges();
+    }
+
+    // -------------------------------------------------------------------------
+    // Web Audio API チャイム（完全try/catch保護）
+    // -------------------------------------------------------------------------
+    function playChime(type) {
+      if (!appData || !appData.settings || !appData.settings.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const tone = function (freq, start, dur, vol) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+        if (type === 'success') {
+          tone(587.33, now, 0.16, 0.14);
+          tone(880.00, now + 0.11, 0.30, 0.16);
+        } else if (type === 'clockout') {
+          tone(523.25, now, 0.13, 0.14);
+          tone(659.25, now + 0.10, 0.13, 0.14);
+          tone(783.99, now + 0.20, 0.15, 0.15);
+          tone(1046.50, now + 0.30, 0.34, 0.16);
+        } else if (type === 'error') {
+          tone(220, now, 0.2, 0.14);
+        } else {
+          tone(660, now, 0.05, 0.06);
+        }
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // ユーティリティ
+    // -------------------------------------------------------------------------
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatDateYMD(d) { const dt = new Date(d); return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+    function formatMonthYM(d) { const dt = new Date(d); return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1); }
+    function formatTimeHM(d) { if (!d) return '--:--'; const dt = new Date(d); return pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()); }
+    function formatDateTimeShort(d) { const dt = new Date(d); return pad2(dt.getMonth() + 1) + '/' + pad2(dt.getDate()) + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()); }
+    function formatDateTimeLocal(iso) {
+      if (!iso) return '';
+      const dt = new Date(iso);
+      return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()) + 'T' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+    }
+    function formatMins(mins) { const m = Math.max(0, Math.round(mins)); return Math.floor(m / 60) + ':' + pad2(m % 60); }
+    function formatYen(v) { return '¥' + Math.round(v).toLocaleString('ja-JP'); }
+    function formatPt(v) {
+      const n = Number(v) || 0;
+      return Number.isInteger(n) ? n.toLocaleString('ja-JP') : n.toFixed(1);
+    }
+    function parseTimeToMins(hhmm) {
+      const parts = String(hhmm || '00:00').split(':');
+      return ((Number(parts[0]) || 0) * 60) + (Number(parts[1]) || 0);
+    }
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function getSortedStaff() {
+      return appData.staff.slice().sort(function (a, b) { return (a.order || 999) - (b.order || 999); });
+    }
+
+    // -------------------------------------------------------------------------
+    // 未支給の日払い申請件数バッジ更新
+    // -------------------------------------------------------------------------
+    function updatePendingDailyPayBadges() {
+      if (!appData || !Array.isArray(appData.records)) return;
+      const count = appData.records.filter(function (r) { return r.dailyPayStatus === 'requested'; }).length;
+      const hBadge = document.getElementById('headerPendingDailyPayBadge');
+      const tBadge = document.getElementById('tabPendingDailyPayBadge');
+      if (hBadge) {
+        hBadge.textContent = String(count);
+        hBadge.classList.toggle('hidden', count === 0);
+      }
+      if (tBadge) {
+        tBadge.textContent = String(count);
+        tBadge.classList.toggle('hidden', count === 0);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 締め日・集計期間計算（min(締め日, 月末日) 方式）
+    // -------------------------------------------------------------------------
+    function computePeriodBounds(ym, cutoffType, customDay, rangeStart, rangeEnd) {
+      const now = new Date();
+      const baseYM = ym || formatMonthYM(now);
+      const parts = baseYM.split('-');
+      const year = Number(parts[0]) || now.getFullYear();
+      const month = Number(parts[1]) || (now.getMonth() + 1);
+
+      if (cutoffType === 'custom_range') {
+        const s = rangeStart || (year + '-' + pad2(month) + '-01');
+        const lastDay = new Date(year, month, 0).getDate();
+        const e = rangeEnd || (year + '-' + pad2(month) + '-' + pad2(lastDay));
+        return { startYMD: s <= e ? s : e, endYMD: s <= e ? e : s, label: '自由期間', slug: 'custom', ym: baseYM };
+      }
+
+      const lastDayCurr = new Date(year, month, 0).getDate();
+      if (cutoffType === 'last') {
+        return {
+          startYMD: year + '-' + pad2(month) + '-01',
+          endYMD: year + '-' + pad2(month) + '-' + pad2(lastDayCurr),
+          label: '末日締め', slug: 'shimelast', ym: baseYM
+        };
+      }
+
+      const rawDay = cutoffType === 'custom_day' ? (Number(customDay) || 20) : (Number(cutoffType) || 20);
+      const cutoffDay = Math.max(1, Math.min(30, rawDay));
+      const endDate = new Date(year, month - 1, Math.min(cutoffDay, lastDayCurr));
+
+      const prevYear = month === 1 ? year - 1 : year;
+      const prevMonth = month === 1 ? 12 : month - 1;
+      const lastDayPrev = new Date(prevYear, prevMonth, 0).getDate();
+      const startDate = new Date(prevYear, prevMonth - 1, Math.min(cutoffDay, lastDayPrev) + 1);
+
+      return {
+        startYMD: formatDateYMD(startDate),
+        endYMD: formatDateYMD(endDate),
+        label: cutoffDay + '日締め',
+        slug: 'shime' + cutoffDay,
+        ym: baseYM
+      };
+    }
+
+    function getActivePeriod() {
+      return computePeriodBounds(periodState.ym, periodState.cutoffType, periodState.customDay, periodState.rangeStart, periodState.rangeEnd);
+    }
+
+    function isDateInPeriod(isoDate, period) {
+      if (!isoDate) return false;
+      const ymd = formatDateYMD(isoDate);
+      return ymd >= period.startYMD && ymd <= period.endYMD;
+    }
+
+    function initPeriodStateFromSettings() {
+      const ym = formatMonthYM(new Date());
+      periodState.ym = ym;
+      periodState.cutoffType = appData.settings.defaultCutoffType || 'last';
+      periodState.customDay = appData.settings.defaultCutoffDay || 20;
+      const b = computePeriodBounds(ym, periodState.cutoffType, periodState.customDay);
+      periodState.rangeStart = b.startYMD;
+      periodState.rangeEnd = b.endYMD;
+      syncPeriodBarUI();
+    }
+
+    function syncPeriodBarUI() {
+      document.getElementById('periodMonthInput').value = periodState.ym;
+      document.getElementById('periodCutoffSelect').value = periodState.cutoffType;
+      document.getElementById('periodCustomDayInput').value = periodState.customDay;
+      document.getElementById('periodRangeStart').value = periodState.rangeStart;
+      document.getElementById('periodRangeEnd').value = periodState.rangeEnd;
+
+      const isCustomDay = periodState.cutoffType === 'custom_day';
+      const isCustomRange = periodState.cutoffType === 'custom_range';
+      document.getElementById('periodMonthGroup').classList.toggle('hidden', isCustomRange);
+      document.getElementById('periodCustomDayWrap').classList.toggle('hidden', !isCustomDay);
+      document.getElementById('periodCustomRangeWrap').classList.toggle('hidden', !isCustomRange);
+
+      const p = getActivePeriod();
+      document.getElementById('periodDisplayBadge').textContent =
+        '対象期間：' + p.startYMD.replace(/-/g, '/') + ' 〜 ' + p.endYMD.replace(/-/g, '/') + '（' + p.label + '）';
+    }
+
+    function onPeriodControlChange() {
+      periodState.ym = document.getElementById('periodMonthInput').value || formatMonthYM(new Date());
+      periodState.cutoffType = document.getElementById('periodCutoffSelect').value;
+      periodState.customDay = Math.max(1, Math.min(30, Number(document.getElementById('periodCustomDayInput').value) || 20));
+      periodState.rangeStart = document.getElementById('periodRangeStart').value;
+      periodState.rangeEnd = document.getElementById('periodRangeEnd').value;
+      syncPeriodBarUI();
+      refreshCurrentAdminTab();
+    }
+
+    function shiftPeriodMonth(delta) {
+      const parts = (periodState.ym || formatMonthYM(new Date())).split('-');
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1 + delta, 1);
+      periodState.ym = formatMonthYM(d);
+      syncPeriodBarUI();
+      refreshCurrentAdminTab();
+    }
+
+    function saveCurrentCutoffAsDefault() {
+      if (periodState.cutoffType === 'custom_range') {
+        showToast('自由期間指定はデフォルト締め日に保存できません', 'error');
+        return;
+      }
+      appData.settings.defaultCutoffType = periodState.cutoffType;
+      appData.settings.defaultCutoffDay = periodState.customDay;
+      saveData();
+      showToast('現在の締め日（' + getActivePeriod().label + '）をデフォルトに設定しました');
+    }
+
+    function refreshCurrentAdminTab() {
+      if (currentAdminTab === 'summary') renderSummaryTab();
+      if (currentAdminTab === 'logs') renderLogsTab();
+      if (currentAdminTab === 'points') renderPointsTab();
+    }
+
+    // -------------------------------------------------------------------------
+    // 曜日・時間帯ルール判定＆1分単位 勤怠・給与・ポイント計算エンジン
+    // -------------------------------------------------------------------------
+    function doesRuleMatchMinute(rule, dow, minuteOfDay) {
+      if (!rule || !rule.enabled || !Array.isArray(rule.days) || rule.days.length === 0) return false;
+      const startM = parseTimeToMins(rule.startTime);
+      const endM = parseTimeToMins(rule.endTime);
+
+      if (startM === endM) {
+        return rule.days.indexOf(dow) !== -1;
+      } else if (startM < endM) {
+        return rule.days.indexOf(dow) !== -1 && minuteOfDay >= startM && minuteOfDay < endM;
+      } else {
+        const matchTodayEvening = rule.days.indexOf(dow) !== -1 && minuteOfDay >= startM;
+        const prevDow = (dow + 6) % 7;
+        const matchFromPrevDay = rule.days.indexOf(prevDow) !== -1 && minuteOfDay < endM;
+        return matchTodayEvening || matchFromPrevDay;
+      }
+    }
+
+    function applyPointRounding(val, mode) {
+      if (mode === 'floor') return Math.floor(val);
+      if (mode === 'ceil') return Math.ceil(val);
+      if (mode === 'decimal1') return Math.round(val * 10) / 10;
+      return Math.round(val);
+    }
+
+    function calculateRecordMetrics(record, staffObj, settings, rules) {
+      const empty = {
+        isComplete: false, workMinutes: 0, breakMinutes: 0, overtimeMinutes: 0, nightMinutes: 0,
+        basePay: 0, overtimePay: 0, nightPay: 0, totalPay: 0,
+        earnedPoints: 0, pointBreakdown: []
+      };
+      if (!record || !record.clockIn || !record.clockOut) return empty;
+
+      const startMin = Math.floor(new Date(record.clockIn).getTime() / 60000);
+      const endMin = Math.floor(new Date(record.clockOut).getTime() / 60000);
+      if (isNaN(startMin) || isNaN(endMin) || endMin <= startMin) {
+        return Object.assign({}, empty, { isComplete: true });
+      }
+
+      const statutoryMins = Math.round((Number(settings.statutoryHours) || 8) * 60);
+      const overtimeRate = (Number(settings.overtimeRate) || 25) / 100;
+      const nightRate = (Number(settings.nightRate) || 25) / 100;
+      const wage = staffObj ? (Number(staffObj.hourlyWage) || 0) : 0;
+      const overlapMode = settings.pointOverlapMode || 'max';
+      const activeRules = (rules || []).filter(function (r) { return r.enabled; });
+
+      const breakIntervals = (record.breaks || [])
+        .filter(function (b) { return b.start && b.end; })
+        .map(function (b) {
+          return { s: Math.floor(new Date(b.start).getTime() / 60000), e: Math.floor(new Date(b.end).getTime() / 60000) };
+        })
+        .filter(function (b) { return b.e > b.s; });
+
+      let workMinutes = 0, breakMinutes = 0, overtimeMinutes = 0, nightMinutes = 0;
+      const hourlyMatched = {};
+      const bonusMatched = {};
+
+      for (let m = startMin; m < endMin; m++) {
+        let isBreak = false;
+        for (let i = 0; i < breakIntervals.length; i++) {
+          if (m >= breakIntervals[i].s && m < breakIntervals[i].e) { isBreak = true; break; }
+        }
+        if (isBreak) {
+          breakMinutes++;
+        } else {
+          workMinutes++;
+          const dt = new Date(m * 60000);
+          const hr = dt.getHours();
+          const dow = dt.getDay();
+          const tod = hr * 60 + dt.getMinutes();
+
+          if (hr >= 22 || hr < 5) nightMinutes++;
+          if (workMinutes > statutoryMins) overtimeMinutes++;
+
+          const matchedHourly = [];
+          for (let i = 0; i < activeRules.length; i++) {
+            const rl = activeRules[i];
+            if (doesRuleMatchMinute(rl, dow, tod)) {
+              if (rl.type === 'hourly') matchedHourly.push(rl);
+              else bonusMatched[rl.id] = (bonusMatched[rl.id] || 0) + 1;
+            }
+          }
+
+          if (matchedHourly.length > 0) {
+            if (overlapMode === 'max') {
+              let best = matchedHourly[0];
+              for (let i = 1; i < matchedHourly.length; i++) {
+                if ((Number(matchedHourly[i].points) || 0) > (Number(best.points) || 0)) best = matchedHourly[i];
+              }
+              hourlyMatched[best.id] = (hourlyMatched[best.id] || 0) + 1;
+            } else {
+              for (let i = 0; i < matchedHourly.length; i++) {
+                const rid = matchedHourly[i].id;
+                hourlyMatched[rid] = (hourlyMatched[rid] || 0) + 1;
+              }
+            }
+          }
+        }
+      }
+
+      const basePay = (workMinutes / 60) * wage;
+      const overtimePay = (overtimeMinutes / 60) * wage * overtimeRate;
+      const nightPay = (nightMinutes / 60) * wage * nightRate;
+
+      let rawPoints = 0;
+      const breakdown = [];
+
+      const baseShiftPt = Number(settings.baseShiftPoints) || 0;
+      if (workMinutes > 0 && baseShiftPt > 0) {
+        rawPoints += baseShiftPt;
+        breakdown.push('出勤基本: +' + formatPt(baseShiftPt) + 'pt');
+      }
+
+      activeRules.forEach(function (rl) {
+        if (rl.type === 'hourly' && hourlyMatched[rl.id] > 0) {
+          const mins = hourlyMatched[rl.id];
+          const pt = (mins / 60) * (Number(rl.points) || 0);
+          rawPoints += pt;
+          breakdown.push(rl.name + ' (' + formatMins(mins) + ' × ' + rl.points + 'pt/時): +' + pt.toFixed(1) + 'pt');
+        } else if (rl.type === 'bonus' && bonusMatched[rl.id] >= (Number(rl.minMinutes) || 1)) {
+          const pt = Number(rl.points) || 0;
+          rawPoints += pt;
+          breakdown.push(rl.name + ' (達成 ' + formatMins(bonusMatched[rl.id]) + '): +' + formatPt(pt) + 'pt');
+        }
+      });
+
+      const earnedPoints = applyPointRounding(rawPoints, settings.pointRoundingMode || 'round');
+
+      return {
+        isComplete: true,
+        workMinutes: workMinutes, breakMinutes: breakMinutes,
+        overtimeMinutes: overtimeMinutes, nightMinutes: nightMinutes,
+        basePay: basePay, overtimePay: overtimePay, nightPay: nightPay,
+        totalPay: Math.round(basePay + overtimePay + nightPay),
+        earnedPoints: earnedPoints, pointBreakdown: breakdown
+      };
+    }
+
+    // 日払い申請可能額の算出（交通費含む/含まない・端数切り捨て・上限適用）
+    function calculateEligibleDailyPay(metrics, staffObj, settings) {
+      let amount = metrics ? (metrics.totalPay || 0) : 0;
+      if (settings.dailyPayIncludeTransport && staffObj) {
+        amount += (Number(staffObj.dailyTransport) || 0);
+      }
+      const unit = Number(settings.dailyPayRounding) || 1;
+      if (unit > 1) {
+        amount = Math.floor(amount / unit) * unit;
+      }
+      const maxCap = Number(settings.dailyPayMaxAmount) || 0;
+      if (maxCap > 0 && amount > maxCap) {
+        amount = maxCap;
+      }
+      return Math.max(0, Math.round(amount));
+    }
+
+    function syncAutoPointLogForRecord(record) {
+      appData.pointLogs = appData.pointLogs.filter(function (p) {
+        return !(p.type === 'auto' && p.recordId === record.id);
+      });
+      if (!record.clockOut) return null;
+
+      const st = appData.staff.find(function (s) { return s.id === record.staffId; });
+      const m = calculateRecordMetrics(record, st, appData.settings, appData.pointRules);
+
+      if (m.earnedPoints > 0) {
+        appData.pointLogs.push({
+          id: 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          staffId: record.staffId,
+          date: record.clockOut,
+          type: 'auto',
+          amount: m.earnedPoints,
+          reason: m.pointBreakdown.join(' ／ ') || '勤務自動付与',
+          recordId: record.id
+        });
+      }
+      return m;
+    }
+
+    function getStaffPointStats(staffId, periodOrYM) {
+      let total = 0, periodPts = 0;
+      const isObj = periodOrYM && typeof periodOrYM === 'object' && periodOrYM.startYMD;
+      const ym = !isObj ? (periodOrYM || formatMonthYM(new Date())) : null;
+      appData.pointLogs.forEach(function (p) {
+        if (p.staffId !== staffId) return;
+        const amt = Number(p.amount) || 0;
+        total += amt;
+        if (isObj) {
+          if (isDateInPeriod(p.date, periodOrYM)) periodPts += amt;
+        } else {
+          if (formatMonthYM(p.date) === ym) periodPts += amt;
+        }
+      });
+      return { total: Math.round(total * 10) / 10, month: Math.round(periodPts * 10) / 10 };
+    }
+
+    function getStaffCurrentState(staffId) {
+      const activeRec = appData.records
+        .filter(function (r) { return r.staffId === staffId && !r.clockOut; })
+        .sort(function (a, b) { return new Date(b.clockIn) - new Date(a.clockIn); })[0];
+
+      if (activeRec) {
+        const openBreak = (activeRec.breaks || []).find(function (b) { return b.start && !b.end; });
+        if (openBreak) return { status: 'BREAK', record: activeRec, label: '休憩中' };
+        return { status: 'WORKING', record: activeRec, label: '勤務中' };
+      }
+
+      const todayStr = formatDateYMD(new Date());
+      const todayDone = appData.records
+        .filter(function (r) { return r.staffId === staffId && r.clockOut && formatDateYMD(r.clockIn) === todayStr; })
+        .sort(function (a, b) { return new Date(b.clockIn) - new Date(a.clockIn); })[0];
+
+      if (todayDone) return { status: 'DONE', record: todayDone, label: '退勤済' };
+      return { status: 'OFF', record: null, label: '未出勤' };
+    }
+
+    // -------------------------------------------------------------------------
+    // 時計 & 現在適用中ルールバッジ
+    // -------------------------------------------------------------------------
+    function updateClockAndActiveRules() {
+      const now = new Date();
+      document.getElementById('clockDate').textContent =
+        now.getFullYear() + '年' + pad2(now.getMonth() + 1) + '月' + pad2(now.getDate()) + '日 (' + WEEKDAYS[now.getDay()] + ')';
+      const timeStr = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+      document.getElementById('clockTime').textContent = timeStr;
+      const mClock = document.getElementById('punchModalClock');
+      if (mClock) mClock.textContent = timeStr;
+
+      const dow = now.getDay();
+      const tod = now.getHours() * 60 + now.getMinutes();
+      const matched = appData.pointRules.filter(function (r) { return doesRuleMatchMinute(r, dow, tod); });
+      const bar = document.getElementById('activeRulesBar');
+
+      if (matched.length === 0) {
+        bar.innerHTML = '<span class="active-rule-pill none">現在適用中のポイントルールなし</span>';
+      } else {
+        const hourlyMatched = matched.filter(function (r) { return r.type === 'hourly'; });
+        const maxHourly = hourlyMatched.length > 0
+          ? Math.max.apply(null, hourlyMatched.map(function (r) { return Number(r.points) || 0; }))
+          : -1;
+
+        bar.innerHTML = matched.map(function (r) {
+          const label = r.type === 'hourly' ? (r.points + 'pt/時') : ('ボーナス +' + r.points + 'pt');
+          const isBest = appData.settings.pointOverlapMode === 'max' && r.type === 'hourly' && (Number(r.points) || 0) === maxHourly;
+          return '<span class="active-rule-pill">' + (isBest ? '★' : '●') + ' 現在：' + escapeHtml(r.name) + ' ' + label + '</span>';
+        }).join('');
+      }
+    }
+
+    function renderSoundButton() {
+      document.getElementById('soundToggleBtn').textContent = appData.settings.soundEnabled ? '🔊 音声ON' : '🔇 消音';
+    }
+
+    function toggleSound() {
+      appData.settings.soundEnabled = !appData.settings.soundEnabled;
+      saveData();
+      renderSoundButton();
+      if (appData.settings.soundEnabled) playChime('click');
+    }
+
+    // -------------------------------------------------------------------------
+    // メイン画面描画
+    // -------------------------------------------------------------------------
+    function renderMainGrid() {
+      document.getElementById('headerCompanyName').textContent = appData.settings.companyName || 'タイムカード＆勤怠管理';
+      const activeStaff = getSortedStaff().filter(function (s) { return s.active; });
+      let working = 0, onBreak = 0;
+
+      const html = activeStaff.map(function (st) {
+        const state = getStaffCurrentState(st.id);
+        if (state.status === 'WORKING') working++;
+        if (state.status === 'BREAK') onBreak++;
+
+        let cardCls = '', badgeCls = 'badge-off', dotCls = 'dot-slate', timeText = '未出勤';
+        if (state.status === 'WORKING') {
+          cardCls = 'state-working'; badgeCls = 'badge-working'; dotCls = 'dot-emerald pulse-dot';
+          timeText = '出勤 ' + formatTimeHM(state.record.clockIn);
+        } else if (state.status === 'BREAK') {
+          cardCls = 'state-break'; badgeCls = 'badge-break'; dotCls = 'dot-amber';
+          timeText = '出勤 ' + formatTimeHM(state.record.clockIn);
+        } else if (state.status === 'DONE') {
+          cardCls = 'state-done'; badgeCls = 'badge-done'; dotCls = 'dot-slate';
+          timeText = formatTimeHM(state.record.clockIn) + '〜' + formatTimeHM(state.record.clockOut);
+        }
+
+        const stats = getStaffPointStats(st.id);
+        const ptHtml = appData.settings.showPointsOnCard
+          ? '<span class="pt-badge tabular-nums">★ ' + formatPt(stats.total) + ' pt</span>'
+          : '';
+
+        return '<button onclick="openPunchModal(\'' + st.id + '\')" class="staff-card ' + cardCls + '">' +
+          '<div class="card-top">' +
+            '<span class="badge ' + badgeCls + '"><span class="dot ' + dotCls + '"></span>' + state.label + '</span>' +
+            '<span class="role-tag">' + escapeHtml(st.role) + '</span>' +
+          '</div>' +
+          '<div class="staff-name">' + escapeHtml(st.name) + '</div>' +
+          '<div class="card-bottom">' +
+            '<span class="tabular-nums">' + timeText + '</span>' +
+            ptHtml +
+          '</div>' +
+        '</button>';
+      }).join('');
+
+      document.getElementById('staffGrid').innerHTML = html ||
+        '<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">有効なスタッフがいません。管理者メニューから追加してください。</div>';
+      document.getElementById('headerWorkingCount').innerHTML = '<span class="dot dot-emerald"></span> 勤務中: ' + working + '名';
+      document.getElementById('headerBreakCount').innerHTML = '<span class="dot dot-amber"></span> 休憩中: ' + onBreak + '名';
+      updatePendingDailyPayBadges();
+    }
+
+    // -------------------------------------------------------------------------
+    // 打刻モーダル
+    // -------------------------------------------------------------------------
+    function openPunchModal(staffId) {
+      const staff = appData.staff.find(function (s) { return s.id === staffId; });
+      if (!staff) return;
+      currentPunchStaffId = staffId;
+
+      document.getElementById('punchStaffName').textContent = staff.name;
+      document.getElementById('punchStaffRole').textContent = staff.role || 'スタッフ';
+      document.getElementById('punchModal').classList.remove('hidden');
+
+      if (staff.pin && staff.pin.length === 4) {
+        staffPinBuffer = '';
+        document.getElementById('staffPinError').textContent = '';
+        document.getElementById('staffPinSection').classList.remove('hidden');
+        document.getElementById('punchActionSection').classList.add('hidden');
+        renderPinDots('staffPinDots', 0);
+        renderKeypad('staffPinKeypad', 'staff');
+      } else {
+        document.getElementById('staffPinSection').classList.add('hidden');
+        document.getElementById('punchActionSection').classList.remove('hidden');
+        refreshPunchModalUI();
+      }
+      updateClockAndActiveRules();
+    }
+
+    function closePunchModal() {
+      document.getElementById('punchModal').classList.add('hidden');
+      currentPunchStaffId = null;
+    }
+
+    function refreshPunchModalUI() {
+      const state = getStaffCurrentState(currentPunchStaffId);
+      const badge = document.getElementById('punchStatusBadge');
+      badge.textContent = state.label;
+      badge.className = 'badge ' + (
+        state.status === 'WORKING' ? 'badge-working' :
+        state.status === 'BREAK' ? 'badge-break' :
+        state.status === 'DONE' ? 'badge-done' : 'badge-off'
+      );
+
+      document.getElementById('btnClockIn').disabled = !(state.status === 'OFF' || state.status === 'DONE');
+      document.getElementById('btnClockOut').disabled = state.status !== 'WORKING';
+      document.getElementById('btnBreakStart').disabled = state.status !== 'WORKING';
+      document.getElementById('btnBreakEnd').disabled = state.status !== 'BREAK';
+
+      const todayStr = formatDateYMD(new Date());
+      const recs = appData.records
+        .filter(function (r) { return r.staffId === currentPunchStaffId && (!r.clockOut || formatDateYMD(r.clockIn) === todayStr); })
+        .sort(function (a, b) { return new Date(a.clockIn) - new Date(b.clockIn); });
+
+      document.getElementById('punchTodayHistory').innerHTML = recs.length === 0
+        ? '<span class="text-muted">本日の打刻はまだありません。</span>'
+        : recs.map(function (r) {
+            const brks = (r.breaks || []).map(function (b, i) {
+              return '<div style="font-size:0.75rem; color:var(--amber-text); padding-left:10px;">・休憩' + (i + 1) + ': ' + formatTimeHM(b.start) + '〜' + (b.end ? formatTimeHM(b.end) : '休憩中') + '</div>';
+            }).join('');
+            const dpTag = r.dailyPayStatus === 'requested'
+              ? ' <span class="badge badge-break" style="font-size:0.68rem; padding:1px 6px;">日払い申請中</span>'
+              : (r.dailyPayStatus === 'paid' ? ' <span class="badge badge-working" style="font-size:0.68rem; padding:1px 6px;">日払い済</span>' : '');
+            return '<div style="margin-bottom:5px;"><strong class="tabular-nums">出勤 ' + formatTimeHM(r.clockIn) + ' → ' + (r.clockOut ? '退勤 ' + formatTimeHM(r.clockOut) : '勤務中') + '</strong>' + dpTag + brks + '</div>';
+          }).join('');
+
+      const stats = getStaffPointStats(currentPunchStaffId);
+      document.getElementById('punchStaffPoints').textContent = '当月 ' + formatPt(stats.month) + ' pt / 累計 ' + formatPt(stats.total) + ' pt';
+
+      const recentPts = appData.pointLogs
+        .filter(function (p) { return p.staffId === currentPunchStaffId; })
+        .sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
+        .slice(0, 3);
+
+      document.getElementById('punchRecentPoints').innerHTML = recentPts.length === 0
+        ? 'ポイント履歴はまだありません。'
+        : recentPts.map(function (p) {
+            const sign = p.amount >= 0 ? ('+' + formatPt(p.amount)) : formatPt(p.amount);
+            return '<div style="display:flex; justify-content:space-between; gap:8px; margin-top:4px;">' +
+              '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + formatDateTimeShort(p.date) + ' ' + escapeHtml(p.reason) + '</span>' +
+              '<strong class="tabular-nums" style="white-space:nowrap;">' + sign + ' pt</strong>' +
+            '</div>';
+          }).join('');
+    }
+
+    function handlePunch(action) {
+      const staff = appData.staff.find(function (s) { return s.id === currentPunchStaffId; });
+      if (!staff) return;
+      const state = getStaffCurrentState(staff.id);
+      if (action === 'CLOCK_IN' && state.status === 'DONE') {
+        openConfirmDialog('再出勤の確認', staff.name + 'さんは本日すでに退勤済みです。新しく出勤打刻を行いますか？', function () {
+          executePunch(action, staff);
+        });
+        return;
+      }
+      executePunch(action, staff);
+    }
+
+    function executePunch(action, staff) {
+      const nowIso = new Date().toISOString();
+      const state = getStaffCurrentState(staff.id);
+
+      if (action === 'CLOCK_IN') {
+        appData.records.push({
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          staffId: staff.id, clockIn: nowIso, clockOut: null, breaks: [], memo: '',
+          dailyPayStatus: 'none', dailyPayAmount: 0, dailyPayRequestedAt: null, dailyPayPaidAt: null
+        });
+        saveData(); playChime('success'); closePunchModal(); renderMainGrid();
+        showToast(staff.name + 'さん、おはようございます！（出勤 ' + formatTimeHM(nowIso) + '）');
+      } else if (action === 'BREAK_START' && state.record) {
+        state.record.breaks.push({ start: nowIso, end: null });
+        saveData(); playChime('success'); closePunchModal(); renderMainGrid();
+        showToast(staff.name + 'さん、休憩に入ります（' + formatTimeHM(nowIso) + '）');
+      } else if (action === 'BREAK_END' && state.record) {
+        const openBrk = state.record.breaks.find(function (b) { return b.start && !b.end; });
+        if (openBrk) openBrk.end = nowIso;
+        saveData(); playChime('success'); closePunchModal(); renderMainGrid();
+        showToast(staff.name + 'さん、おかえりなさい！（休憩終了 ' + formatTimeHM(nowIso) + '）');
+      } else if (action === 'CLOCK_OUT' && state.record) {
+        state.record.clockOut = nowIso;
+        if (!state.record.dailyPayStatus) state.record.dailyPayStatus = 'none';
+        const metrics = syncAutoPointLogForRecord(state.record);
+        saveData(); closePunchModal(); renderMainGrid();
+        playChime('clockout');
+        openClockOutResultModal(staff, state.record, metrics);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 退勤完了モーダル＆小さめ日払い選択ロジック
+    // -------------------------------------------------------------------------
+    function openClockOutResultModal(staff, record, metrics) {
+      currentClockOutRecordId = record.id;
+      const stats = getStaffPointStats(staff.id);
+      const dailyTotalWithTrans = metrics.totalPay + (appData.settings.dailyPayIncludeTransport ? (Number(staff.dailyTransport) || 0) : 0);
+
+      document.getElementById('resultStaffTitle').textContent = staff.name + 'さん、お疲れ様でした！';
+      document.getElementById('resultTimeRange').textContent = formatTimeHM(record.clockIn) + ' 〜 ' + formatTimeHM(record.clockOut);
+      document.getElementById('resultWorkBreakTime').textContent = formatMins(metrics.workMinutes) + ' / ' + formatMins(metrics.breakMinutes);
+      document.getElementById('resultExtraTime').textContent = formatMins(metrics.overtimeMinutes) + ' / ' + formatMins(metrics.nightMinutes);
+      document.getElementById('resultDailyWage').textContent = formatYen(dailyTotalWithTrans);
+      document.getElementById('resultEarnedPt').textContent = '+' + formatPt(metrics.earnedPoints) + ' pt';
+      document.getElementById('resultTotalPt').textContent = formatPt(stats.total) + ' pt';
+
+      const ul = document.getElementById('resultBreakdownList');
+      ul.innerHTML = metrics.pointBreakdown.length > 0
+        ? metrics.pointBreakdown.map(function (line) { return '<li>' + escapeHtml(line) + '</li>'; }).join('')
+        : '<li>該当するポイントルールなし</li>';
+
+      // 日払いエリア初期化
+      const dpSection = document.getElementById('dailyPaySection');
+      if (appData.settings.dailyPayEnabled) {
+        dpSection.classList.remove('hidden');
+        currentClockOutMaxDailyPay = calculateEligibleDailyPay(metrics, staff, appData.settings);
+        document.getElementById('dailyPayMaxHint').textContent = '申請可能額：' + formatYen(currentClockOutMaxDailyPay);
+        document.getElementById('dailyPayAmountInput').value = currentClockOutMaxDailyPay;
+        document.getElementById('dailyPayAmountInput').max = currentClockOutMaxDailyPay;
+        document.getElementById('dailyPayError').textContent = '';
+
+        document.getElementById('dailyPayTriggerWrap').classList.remove('hidden');
+        document.getElementById('dailyPayDrawer').classList.add('hidden');
+        document.getElementById('dailyPayRequestedWrap').classList.add('hidden');
+      } else {
+        dpSection.classList.add('hidden');
+      }
+
+      document.getElementById('clockOutResultModal').classList.remove('hidden');
+    }
+
+    function toggleDailyPayDrawer() {
+      const drawer = document.getElementById('dailyPayDrawer');
+      drawer.classList.toggle('hidden');
+      document.getElementById('dailyPayError').textContent = '';
+    }
+
+    function submitDailyPayRequest() {
+      const rec = appData.records.find(function (r) { return r.id === currentClockOutRecordId; });
+      if (!rec) return;
+      const errEl = document.getElementById('dailyPayError');
+      const amt = Math.round(Number(document.getElementById('dailyPayAmountInput').value) || 0);
+
+      if (amt <= 0) {
+        errEl.textContent = '1円以上の金額を入力してください。';
+        return;
+      }
+      if (amt > currentClockOutMaxDailyPay) {
+        errEl.textContent = '申請可能額（' + formatYen(currentClockOutMaxDailyPay) + '）以内で入力してください。';
+        return;
+      }
+
+      rec.dailyPayStatus = 'requested';
+      rec.dailyPayAmount = amt;
+      rec.dailyPayRequestedAt = new Date().toISOString();
+      rec.dailyPayPaidAt = null;
+      saveData();
+      playChime('success');
+
+      document.getElementById('dailyPayTriggerWrap').classList.add('hidden');
+      document.getElementById('dailyPayDrawer').classList.add('hidden');
+      document.getElementById('dailyPayRequestedBadge').textContent = '日払い申請済み（' + formatYen(amt) + '）';
+      document.getElementById('dailyPayRequestedWrap').classList.remove('hidden');
+      showToast('日払い（' + formatYen(amt) + '）を申請しました');
+    }
+
+    function cancelDailyPayRequest() {
+      const rec = appData.records.find(function (r) { return r.id === currentClockOutRecordId; });
+      if (!rec) return;
+      rec.dailyPayStatus = 'none';
+      rec.dailyPayAmount = 0;
+      rec.dailyPayRequestedAt = null;
+      rec.dailyPayPaidAt = null;
+      saveData();
+
+      document.getElementById('dailyPayRequestedWrap').classList.add('hidden');
+      document.getElementById('dailyPayTriggerWrap').classList.remove('hidden');
+      showToast('日払い申請を取り消しました');
+    }
+
+    function closeClockOutResultModal() {
+      document.getElementById('clockOutResultModal').classList.add('hidden');
+      currentClockOutRecordId = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // テンキー共通
+    // -------------------------------------------------------------------------
+    function renderPinDots(id, len) {
+      const dots = document.getElementById(id).children;
+      for (let i = 0; i < dots.length; i++) dots[i].className = i < len ? 'pin-dot filled' : 'pin-dot';
+    }
+    function renderKeypad(id, mode) {
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
+      document.getElementById(id).innerHTML = keys.map(function (k) {
+        return '<button onclick="onKey(\'' + mode + '\',\'' + k + '\')" class="key-btn">' + k + '</button>';
+      }).join('');
+    }
+    function onKey(mode, k) {
+      playChime('click');
+      if (mode === 'staff') {
+        if (k === 'C') staffPinBuffer = '';
+        else if (k === '⌫') staffPinBuffer = staffPinBuffer.slice(0, -1);
+        else if (staffPinBuffer.length < 4) staffPinBuffer += k;
+        renderPinDots('staffPinDots', staffPinBuffer.length);
+        document.getElementById('staffPinError').textContent = '';
+
+        if (staffPinBuffer.length === 4) {
+          const st = appData.staff.find(function (s) { return s.id === currentPunchStaffId; });
+          if (st && staffPinBuffer === st.pin) {
+            document.getElementById('staffPinSection').classList.add('hidden');
+            document.getElementById('punchActionSection').classList.remove('hidden');
+            refreshPunchModalUI();
+          } else {
+            playChime('error');
+            document.getElementById('staffPinError').textContent = 'PINコードが正しくありません';
+            staffPinBuffer = '';
+            setTimeout(function () { renderPinDots('staffPinDots', 0); }, 220);
+          }
+        }
+      } else {
+        if (k === 'C') adminPinBuffer = '';
+        else if (k === '⌫') adminPinBuffer = adminPinBuffer.slice(0, -1);
+        else if (adminPinBuffer.length < 4) adminPinBuffer += k;
+        renderPinDots('adminPinDots', adminPinBuffer.length);
+        document.getElementById('adminPinError').textContent = '';
+
+        if (adminPinBuffer.length === 4) {
+          if (adminPinBuffer === appData.settings.adminPin) {
+            closeAdminAuth();
+            openAdminDashboard();
+          } else {
+            playChime('error');
+            document.getElementById('adminPinError').textContent = '管理者PINが正しくありません';
+            adminPinBuffer = '';
+            setTimeout(function () { renderPinDots('adminPinDots', 0); }, 220);
+          }
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 管理者モード制御
+    // -------------------------------------------------------------------------
+    function openAdminAuth() {
+      adminPinBuffer = '';
+      document.getElementById('adminPinError').textContent = '';
+      renderPinDots('adminPinDots', 0);
+      renderKeypad('adminPinKeypad', 'admin');
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+    }
+    function closeAdminAuth() { document.getElementById('adminAuthModal').classList.add('hidden'); }
+
+    function openAdminDashboard() {
+      if (!periodState.ym) initPeriodStateFromSettings();
+      else syncPeriodBarUI();
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      switchAdminTab('summary');
+    }
+
+    function closeAdminDashboard() {
+      document.getElementById('adminDashboard').classList.add('hidden');
+      renderMainGrid();
+      updateClockAndActiveRules();
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll('.admin-tab-panel').forEach(function (el) { el.classList.add('hidden'); });
+      document.getElementById('adminTab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.getElementById('tabBtn-' + tab).classList.add('active');
+
+      const showBar = (tab === 'summary' || tab === 'logs' || tab === 'points');
+      document.getElementById('globalPeriodBar').classList.toggle('hidden', !showBar);
+
+      if (tab === 'summary') renderSummaryTab();
+      if (tab === 'logs') renderLogsTab();
+      if (tab === 'points') renderPointsTab();
+      if (tab === 'staff') renderStaffManageTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+
+    // -------------------------------------------------------------------------
+    // タブ1：集計・給与（日払い連動）
+    // -------------------------------------------------------------------------
+    function buildPeriodSummaryData(period) {
+      const isPayrollPt = appData.settings.pointPayrollMode === 'payroll';
+      const ptYen = Number(appData.settings.pointYenRate) || 0;
+      const deductMode = appData.settings.dailyPayDeductMode || 'paid_only';
+
+      return getSortedStaff().map(function (st) {
+        const recs = appData.records.filter(function (r) {
+          return r.staffId === st.id && r.clockIn && r.clockOut && isDateInPeriod(r.clockIn, period);
+        });
+        const daysSet = new Set();
+        let workMinutes = 0, breakMinutes = 0, overtimeMinutes = 0, nightMinutes = 0;
+        let basePay = 0, overtimePay = 0, nightPay = 0;
+        let dailyPayPaid = 0, dailyPayRequested = 0;
+
+        recs.forEach(function (r) {
+          daysSet.add(formatDateYMD(r.clockIn));
+          const m = calculateRecordMetrics(r, st, appData.settings, appData.pointRules);
+          workMinutes += m.workMinutes; breakMinutes += m.breakMinutes;
+          overtimeMinutes += m.overtimeMinutes; nightMinutes += m.nightMinutes;
+          basePay += m.basePay; overtimePay += m.overtimePay; nightPay += m.nightPay;
+
+          if (r.dailyPayStatus === 'paid') dailyPayPaid += (Number(r.dailyPayAmount) || 0);
+          else if (r.dailyPayStatus === 'requested') dailyPayRequested += (Number(r.dailyPayAmount) || 0);
+        });
+
+        const workDays = daysSet.size;
+        const transportPay = workDays * (Number(st.dailyTransport) || 0);
+        const ptStats = getStaffPointStats(st.id, period);
+        const pointPay = isPayrollPt ? Math.round(ptStats.month * ptYen) : 0;
+        const extraPay = Math.round(overtimePay + nightPay);
+        const totalPay = Math.round(basePay + overtimePay + nightPay + transportPay + pointPay);
+        const deductAmount = deductMode === 'paid_and_requested' ? (dailyPayPaid + dailyPayRequested) : dailyPayPaid;
+        const netPay = totalPay - deductAmount;
+
+        return {
+          staff: st, workDays: workDays, workMinutes: workMinutes, breakMinutes: breakMinutes,
+          overtimeMinutes: overtimeMinutes, nightMinutes: nightMinutes,
+          basePay: Math.round(basePay), overtimePay: Math.round(overtimePay), nightPay: Math.round(nightPay),
+          extraPay: extraPay, transportPay: transportPay, pointPay: pointPay, totalPay: totalPay,
+          dailyPayPaid: Math.round(dailyPayPaid), dailyPayRequested: Math.round(dailyPayRequested),
+          netPay: Math.round(netPay), monthPt: ptStats.month
+        };
+      });
+    }
+
+    function renderSummaryTab() {
+      const period = getActivePeriod();
+      const isPayrollPt = appData.settings.pointPayrollMode === 'payroll';
+      const deductMode = appData.settings.dailyPayDeductMode || 'paid_only';
+
+      const ptBadge = document.getElementById('summaryPtModeBadge');
+      ptBadge.textContent = isPayrollPt ? ('pt給与連動ON（1pt=' + appData.settings.pointYenRate + '円）') : 'pt給与連動OFF';
+      ptBadge.className = 'badge ' + (isPayrollPt ? 'badge-working' : 'badge-off');
+      document.getElementById('thPointPay').classList.toggle('hidden', !isPayrollPt);
+
+      const dpBadge = document.getElementById('summaryDailyPayModeBadge');
+      dpBadge.textContent = deductMode === 'paid_and_requested' ? '差引控除：支給済＋申請中' : '差引控除：支給済のみ';
+      dpBadge.className = 'badge badge-primary';
+
+      const rows = buildPeriodSummaryData(period);
+      let sDays = 0, sWork = 0, sOt = 0, sNt = 0, sBase = 0, sExt = 0, sTr = 0, sPtP = 0, sTot = 0, sDpPaid = 0, sDpReq = 0, sNet = 0, sPt = 0;
+
+      document.getElementById('summaryTableBody').innerHTML = rows.map(function (r) {
+        sDays += r.workDays; sWork += r.workMinutes; sOt += r.overtimeMinutes; sNt += r.nightMinutes;
+        sBase += r.basePay; sExt += r.extraPay; sTr += r.transportPay; sPtP += r.pointPay;
+        sTot += r.totalPay; sDpPaid += r.dailyPayPaid; sDpReq += r.dailyPayRequested; sNet += r.netPay; sPt += r.monthPt;
+
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(r.staff.name) + '</strong><div style="font-size:0.7rem; color:var(--text-light);">時給 ' + formatYen(r.staff.hourlyWage) + '</div></td>' +
+          '<td class="text-right">' + r.workDays + '日</td>' +
+          '<td class="text-right font-bold">' + formatMins(r.workMinutes) + '</td>' +
+          '<td class="text-right text-amber font-bold">' + formatMins(r.overtimeMinutes) + '</td>' +
+          '<td class="text-right text-indigo font-bold">' + formatMins(r.nightMinutes) + '</td>' +
+          '<td class="text-right">' + formatYen(r.basePay) + '</td>' +
+          '<td class="text-right">' + formatYen(r.extraPay) + '</td>' +
+          '<td class="text-right">' + formatYen(r.transportPay) + '</td>' +
+          '<td class="text-right ' + (isPayrollPt ? '' : 'hidden') + '" style="color:var(--gold-text); font-weight:700;">' + formatYen(r.pointPay) + '</td>' +
+          '<td class="text-right font-bold">' + formatYen(r.totalPay) + '</td>' +
+          '<td class="text-right text-emerald font-bold">' + (r.dailyPayPaid > 0 ? '-' + formatYen(r.dailyPayPaid) : '¥0') + '</td>' +
+          '<td class="text-right text-amber font-bold">' + (r.dailyPayRequested > 0 ? formatYen(r.dailyPayRequested) : '¥0') + '</td>' +
+          '<td class="text-right font-extrabold text-indigo" style="background:#f8fafc;">' + formatYen(r.netPay) + '</td>' +
+          '<td class="text-right font-bold" style="color:var(--gold-text);">' + formatPt(r.monthPt) + ' pt</td>' +
+        '</tr>';
+      }).join('');
+
+      document.getElementById('summaryTableFoot').innerHTML = '<tr>' +
+        '<td>全体合計</td>' +
+        '<td class="text-right">' + sDays + '日</td>' +
+        '<td class="text-right">' + formatMins(sWork) + '</td>' +
+        '<td class="text-right text-amber">' + formatMins(sOt) + '</td>' +
+        '<td class="text-right text-indigo">' + formatMins(sNt) + '</td>' +
+        '<td class="text-right">' + formatYen(sBase) + '</td>' +
+        '<td class="text-right">' + formatYen(sExt) + '</td>' +
+        '<td class="text-right">' + formatYen(sTr) + '</td>' +
+        '<td class="text-right ' + (isPayrollPt ? '' : 'hidden') + '">' + formatYen(sPtP) + '</td>' +
+        '<td class="text-right">' + formatYen(sTot) + '</td>' +
+        '<td class="text-right text-emerald">' + (sDpPaid > 0 ? '-' + formatYen(sDpPaid) : '¥0') + '</td>' +
+        '<td class="text-right text-amber">' + formatYen(sDpReq) + '</td>' +
+        '<td class="text-right text-indigo">' + formatYen(sNet) + '</td>' +
+        '<td class="text-right" style="color:var(--gold-text);">' + formatPt(sPt) + ' pt</td>' +
+      '</tr>';
+    }
+
+    // -------------------------------------------------------------------------
+    // タブ2：勤怠履歴・修正（日払いワンタップ処理対応）
+    // -------------------------------------------------------------------------
+    function renderLogsTab() {
+      const period = getActivePeriod();
+      const filterSel = document.getElementById('logsStaffFilter');
+      const curStaff = filterSel.value || 'ALL';
+      filterSel.innerHTML = '<option value="ALL">全員表示</option>' + getSortedStaff().map(function (s) {
+        return '<option value="' + s.id + '"' + (s.id === curStaff ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>';
+      }).join('');
+
+      const dpFilter = document.getElementById('logsDailyPayFilter').value || 'ALL';
+
+      const recs = appData.records
+        .filter(function (r) { return r.clockIn && isDateInPeriod(r.clockIn, period); })
+        .filter(function (r) { return curStaff === 'ALL' || r.staffId === curStaff; })
+        .filter(function (r) {
+          const st = r.dailyPayStatus || 'none';
+          if (dpFilter === 'requested') return st === 'requested';
+          if (dpFilter === 'paid') return st === 'paid';
+          if (dpFilter === 'any') return st === 'requested' || st === 'paid';
+          return true;
+        })
+        .sort(function (a, b) { return new Date(b.clockIn) - new Date(a.clockIn); });
+
+      const tbody = document.getElementById('logsTableBody');
+      if (recs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted" style="padding:24px;">該当する打刻履歴がありません。</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = recs.map(function (r) {
+        const st = appData.staff.find(function (s) { return s.id === r.staffId; });
+        const m = calculateRecordMetrics(r, st, appData.settings, appData.pointRules);
+        const inDate = formatDateYMD(r.clockIn);
+        const isNext = r.clockOut && formatDateYMD(r.clockOut) !== inDate;
+        const outStr = r.clockOut
+          ? ((isNext ? '<span class="badge badge-primary" style="padding:1px 4px; font-size:0.68rem;">翌</span>' : '') + formatTimeHM(r.clockOut))
+          : '<span class="badge badge-rose">未退勤</span>';
+
+        const ptLog = appData.pointLogs.find(function (p) { return p.type === 'auto' && p.recordId === r.id; });
+        const ptVal = ptLog ? ptLog.amount : (m.isComplete ? m.earnedPoints : 0);
+
+        let dpHtml = '<span class="text-muted" style="font-size:0.75rem;">-</span>';
+        if (r.dailyPayStatus === 'requested') {
+          dpHtml = '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+            '<span class="badge badge-break">申請中 ' + formatYen(r.dailyPayAmount) + '</span>' +
+            '<button onclick="markDailyPayPaid(\'' + r.id + '\')" class="btn btn-xs btn-emerald">支給済にする</button>' +
+            '<button onclick="cancelDailyPayFromAdmin(\'' + r.id + '\')" class="btn btn-xs btn-soft-rose">取消</button>' +
+          '</div>';
+        } else if (r.dailyPayStatus === 'paid') {
+          dpHtml = '<span class="badge badge-working">支給済 ' + formatYen(r.dailyPayAmount) + '</span>';
+        }
+
+        return '<tr>' +
+          '<td class="font-bold">' + inDate + '</td>' +
+          '<td class="font-bold">' + (st ? escapeHtml(st.name) : '不明') + '</td>' +
+          '<td class="font-bold"><span class="text-emerald">' + formatTimeHM(r.clockIn) + '</span> 〜 ' + outStr + '</td>' +
+          '<td class="text-right">' + (m.isComplete ? ('<strong>' + formatMins(m.workMinutes) + '</strong> / <span class="text-muted">' + formatMins(m.breakMinutes) + '</span>') : '-') + '</td>' +
+          '<td class="text-right">' + (m.isComplete ? ('<span class="text-amber">残' + formatMins(m.overtimeMinutes) + '</span> / <span class="text-indigo">深' + formatMins(m.nightMinutes) + '</span>') : '-') + '</td>' +
+          '<td class="text-right font-bold" style="color:var(--gold-text);">' + (m.isComplete ? (formatPt(ptVal) + ' pt') : '-') + '</td>' +
+          '<td class="text-right font-bold">' + (m.isComplete ? formatYen(m.totalPay) : '-') + '</td>' +
+          '<td>' + dpHtml + '</td>' +
+          '<td class="text-right">' +
+            '<button onclick="openRecordModal(\'' + r.id + '\')" class="btn btn-xs btn-outline">修正</button> ' +
+            '<button onclick="confirmDeleteRecord(\'' + r.id + '\')" class="btn btn-xs btn-soft-rose">削除</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function markDailyPayPaid(recordId) {
+      const rec = appData.records.find(function (r) { return r.id === recordId; });
+      if (!rec) return;
+      rec.dailyPayStatus = 'paid';
+      rec.dailyPayPaidAt = new Date().toISOString();
+      saveData();
+      renderLogsTab();
+      renderSummaryTab();
+      showToast('日払い（' + formatYen(rec.dailyPayAmount) + '）を支給済みにしました');
+    }
+
+    function cancelDailyPayFromAdmin(recordId) {
+      const rec = appData.records.find(function (r) { return r.id === recordId; });
+      if (!rec) return;
+      openConfirmDialog('日払い申請の取消', 'この日払い申請（' + formatYen(rec.dailyPayAmount) + '）を取り消しますか？', function () {
+        rec.dailyPayStatus = 'none';
+        rec.dailyPayAmount = 0;
+        rec.dailyPayRequestedAt = null;
+        rec.dailyPayPaidAt = null;
+        saveData();
+        renderLogsTab();
+        renderSummaryTab();
+        showToast('日払い申請を取り消しました');
+      });
+    }
+
+    function openRecordModal(recordId) {
+      const rec = recordId ? appData.records.find(function (r) { return r.id === recordId; }) : null;
+      document.getElementById('recordModalTitle').textContent = rec ? '打刻レコード修正' : '新規打刻レコード追加';
+      document.getElementById('editRecId').value = rec ? rec.id : '';
+      document.getElementById('editRecError').textContent = '';
+
+      document.getElementById('editRecStaff').innerHTML = getSortedStaff().map(function (s) {
+        return '<option value="' + s.id + '"' + (rec && rec.staffId === s.id ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>';
+      }).join('');
+      document.getElementById('editRecClockIn').value = rec ? formatDateTimeLocal(rec.clockIn) : formatDateTimeLocal(new Date().toISOString());
+      document.getElementById('editRecClockOut').value = rec && rec.clockOut ? formatDateTimeLocal(rec.clockOut) : '';
+      document.getElementById('editRecDailyPayStatus').value = rec ? (rec.dailyPayStatus || 'none') : 'none';
+      document.getElementById('editRecDailyPayAmount').value = rec ? (rec.dailyPayAmount || 0) : 0;
+      document.getElementById('editRecMemo').value = rec ? (rec.memo || '') : '';
+
+      const list = document.getElementById('editRecBreaksList');
+      list.innerHTML = '';
+      if (rec && rec.breaks) rec.breaks.forEach(function (b) { addBreakRowToForm(b.start, b.end); });
+      document.getElementById('recordEditModal').classList.remove('hidden');
+    }
+    function closeRecordModal() { document.getElementById('recordEditModal').classList.add('hidden'); }
+
+    function addBreakRowToForm(sIso, eIso) {
+      const div = document.createElement('div');
+      div.className = 'break-row';
+      div.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:var(--surface-alt); padding:8px; border-radius:10px; border:1px solid var(--border);';
+      div.innerHTML =
+        '<input type="datetime-local" class="brk-start input" style="flex:1; min-width:140px; padding:6px 8px; font-size:0.8rem;" value="' + (sIso ? formatDateTimeLocal(sIso) : '') + '">' +
+        '<span>〜</span>' +
+        '<input type="datetime-local" class="brk-end input" style="flex:1; min-width:140px; padding:6px 8px; font-size:0.8rem;" value="' + (eIso ? formatDateTimeLocal(eIso) : '') + '">' +
+        '<button type="button" onclick="this.parentElement.remove()" class="btn btn-xs btn-soft-rose">削除</button>';
+      document.getElementById('editRecBreaksList').appendChild(div);
+    }
+
+    function saveRecordForm() {
+      const id = document.getElementById('editRecId').value;
+      const staffId = document.getElementById('editRecStaff').value;
+      const inVal = document.getElementById('editRecClockIn').value;
+      const outVal = document.getElementById('editRecClockOut').value;
+      const dpStatus = document.getElementById('editRecDailyPayStatus').value;
+      const dpAmount = dpStatus === 'none' ? 0 : Math.max(0, Math.round(Number(document.getElementById('editRecDailyPayAmount').value) || 0));
+      const memo = document.getElementById('editRecMemo').value.trim();
+      const errEl = document.getElementById('editRecError');
+
+      if (!inVal) { errEl.textContent = '出勤日時を入力してください。'; return; }
+      const inD = new Date(inVal);
+      const outD = outVal ? new Date(outVal) : null;
+      if (outD && outD <= inD) { errEl.textContent = '退勤日時は出勤日時より後にしてください。'; return; }
+
+      const breaks = [];
+      const rows = document.querySelectorAll('#editRecBreaksList .break-row');
+      for (let i = 0; i < rows.length; i++) {
+        const sv = rows[i].querySelector('.brk-start').value;
+        const ev = rows[i].querySelector('.brk-end').value;
+        if (!sv && !ev) continue;
+        if (!sv) { errEl.textContent = '休憩開始日時を入力してください。'; return; }
+        const sd = new Date(sv), ed = ev ? new Date(ev) : null;
+        if (ed && ed <= sd) { errEl.textContent = '休憩終了は開始より後にしてください。'; return; }
+        breaks.push({ start: sd.toISOString(), end: ed ? ed.toISOString() : null });
+      }
+
+      const nowIso = new Date().toISOString();
+      let target;
+      if (id) {
+        target = appData.records.find(function (r) { return r.id === id; });
+        if (target) {
+          target.staffId = staffId;
+          target.clockIn = inD.toISOString();
+          target.clockOut = outD ? outD.toISOString() : null;
+          target.breaks = breaks;
+          target.memo = memo;
+          target.dailyPayStatus = dpStatus;
+          target.dailyPayAmount = dpAmount;
+          if (dpStatus === 'requested' && !target.dailyPayRequestedAt) target.dailyPayRequestedAt = nowIso;
+          if (dpStatus === 'paid' && !target.dailyPayPaidAt) target.dailyPayPaidAt = nowIso;
+          if (dpStatus === 'none') { target.dailyPayRequestedAt = null; target.dailyPayPaidAt = null; }
+        }
+      } else {
+        target = {
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          staffId: staffId, clockIn: inD.toISOString(), clockOut: outD ? outD.toISOString() : null,
+          breaks: breaks, memo: memo,
+          dailyPayStatus: dpStatus, dailyPayAmount: dpAmount,
+          dailyPayRequestedAt: dpStatus !== 'none' ? nowIso : null,
+          dailyPayPaidAt: dpStatus === 'paid' ? nowIso : null
+        };
+        appData.records.push(target);
+      }
+
+      if (target) syncAutoPointLogForRecord(target);
+      saveData(); closeRecordModal(); renderLogsTab(); renderSummaryTab();
+      showToast('打刻レコードを保存し、自動ポイントを再計算しました');
+    }
+
+    function confirmDeleteRecord(recordId) {
+      openConfirmDialog('打刻レコードの削除', 'この打刻レコードを削除しますか？（紐づく自動付与ポイントも同時に削除されます）', function () {
+        appData.records = appData.records.filter(function (r) { return r.id !== recordId; });
+        appData.pointLogs = appData.pointLogs.filter(function (p) { return !(p.type === 'auto' && p.recordId === recordId); });
+        saveData(); renderLogsTab(); renderSummaryTab();
+        showToast('打刻レコードを削除しました');
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // タブ3：勤務ポイント
+    // -------------------------------------------------------------------------
+    function renderPointsTab() {
+      const tbody = document.getElementById('rulesTableBody');
+      if (appData.pointRules.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted" style="padding:20px;">ポイントルールがありません。「+ ルールを追加」から作成してください。</td></tr>';
+      } else {
+        tbody.innerHTML = appData.pointRules.map(function (rl) {
+          const daysStr = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return rl.days.indexOf(d) !== -1; }).map(function (d) { return WEEKDAYS[d]; }).join('・');
+          const typeStr = rl.type === 'hourly' ? '時間レート (pt/時)' : ('固定ボーナス (' + rl.minMinutes + '分以上)');
+          const ptStr = rl.type === 'hourly' ? (rl.points + ' pt/時') : ('+' + rl.points + ' pt');
+          return '<tr style="' + (rl.enabled ? '' : 'opacity:0.5;') + '">' +
+            '<td class="text-center"><input type="checkbox" ' + (rl.enabled ? 'checked' : '') + ' onchange="toggleRuleEnabled(\'' + rl.id + '\')" style="width:17px; height:17px; cursor:pointer;"></td>' +
+            '<td class="font-bold">' + escapeHtml(rl.name) + '</td>' +
+            '<td><span class="badge badge-off">' + (daysStr || 'なし') + '</span></td>' +
+            '<td class="font-bold">' + rl.startTime + ' 〜 ' + rl.endTime + '</td>' +
+            '<td>' + typeStr + '</td>' +
+            '<td class="text-right font-extrabold" style="color:var(--gold-text);">' + ptStr + '</td>' +
+            '<td class="text-right">' +
+              '<button onclick="openRuleModal(\'' + rl.id + '\')" class="btn btn-xs btn-outline">編集</button> ' +
+              '<button onclick="confirmDeleteRule(\'' + rl.id + '\')" class="btn btn-xs btn-soft-rose">削除</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('ptOverlapMode').value = appData.settings.pointOverlapMode || 'max';
+      document.getElementById('ptRoundingMode').value = appData.settings.pointRoundingMode || 'round';
+      document.getElementById('ptBaseShift').value = appData.settings.baseShiftPoints || 0;
+
+      renderHeatmap();
+      renderPointsRanking();
+
+      const staffOpts = getSortedStaff().map(function (s) {
+        return '<option value="' + s.id + '">' + escapeHtml(s.name) + '</option>';
+      }).join('');
+      const manualSel = document.getElementById('manualPtStaff');
+      const prevManual = manualSel.value;
+      manualSel.innerHTML = staffOpts;
+      if (prevManual && appData.staff.some(function (s) { return s.id === prevManual; })) manualSel.value = prevManual;
+
+      const histFilter = document.getElementById('ptHistoryStaffFilter');
+      const prevHist = histFilter.value || 'ALL';
+      histFilter.innerHTML = '<option value="ALL">全スタッフ表示</option>' + staffOpts;
+      histFilter.value = prevHist;
+      renderPointsHistoryTable();
+    }
+
+    function toggleRuleEnabled(ruleId) {
+      const rl = appData.pointRules.find(function (r) { return r.id === ruleId; });
+      if (!rl) return;
+      rl.enabled = !rl.enabled;
+      saveData(); renderPointsTab(); updateClockAndActiveRules();
+    }
+
+    function savePointEngineSettings() {
+      appData.settings.pointOverlapMode = document.getElementById('ptOverlapMode').value;
+      appData.settings.pointRoundingMode = document.getElementById('ptRoundingMode').value;
+      appData.settings.baseShiftPoints = Math.max(0, Number(document.getElementById('ptBaseShift').value) || 0);
+      saveData(); renderHeatmap(); updateClockAndActiveRules();
+      showToast('ポイント計算方式を更新しました');
+    }
+
+    function renderHeatmap() {
+      const hours = [];
+      for (let h = 0; h < 24; h++) hours.push(h);
+      document.getElementById('heatmapHead').innerHTML = '<tr><th class="hm-day">曜日</th>' + hours.map(function (h) { return '<th>' + h + '時</th>'; }).join('') + '</tr>';
+
+      const displayDays = [1, 2, 3, 4, 5, 6, 0];
+      const activeHourly = appData.pointRules.filter(function (r) { return r.enabled && r.type === 'hourly'; });
+      const overlapMode = appData.settings.pointOverlapMode || 'max';
+
+      let maxVal = 1;
+      const grid = displayDays.map(function (dow) {
+        return hours.map(function (hr) {
+          const tod = hr * 60 + 30;
+          const matched = activeHourly.filter(function (r) { return doesRuleMatchMinute(r, dow, tod); });
+          if (matched.length === 0) return 0;
+          const val = overlapMode === 'max'
+            ? Math.max.apply(null, matched.map(function (r) { return Number(r.points) || 0; }))
+            : matched.reduce(function (sum, r) { return sum + (Number(r.points) || 0); }, 0);
+          if (val > maxVal) maxVal = val;
+          return val;
+        });
+      });
+
+      document.getElementById('heatmapBody').innerHTML = displayDays.map(function (dow, rIdx) {
+        const dayColor = dow === 0 ? 'color:var(--rose);' : dow === 6 ? 'color:#0284c7;' : '';
+        const cells = grid[rIdx].map(function (val) {
+          if (val <= 0) return '<td class="heatmap-cell" style="background:#f8fafc; color:#cbd5e1;">-</td>';
+          const ratio = Math.min(1, val / maxVal);
+          const alpha = (0.14 + ratio * 0.68).toFixed(2);
+          const textColor = ratio > 0.65 ? '#713f12' : '#854d0e';
+          return '<td class="heatmap-cell" style="background:rgba(245, 158, 11, ' + alpha + '); color:' + textColor + ';">' + formatPt(val) + '</td>';
+        }).join('');
+        return '<tr><th class="hm-day" style="' + dayColor + '">' + WEEKDAYS[dow] + '</th>' + cells + '</tr>';
+      }).join('');
+    }
+
+    function openRuleModal(ruleId) {
+      const rl = ruleId ? appData.pointRules.find(function (r) { return r.id === ruleId; }) : null;
+      document.getElementById('ruleModalTitle').textContent = rl ? 'ポイントルール編集' : '新規ポイントルール追加';
+      document.getElementById('editRuleId').value = rl ? rl.id : '';
+      document.getElementById('editRuleName').value = rl ? rl.name : '';
+      document.getElementById('editRuleStart').value = rl ? rl.startTime : '09:00';
+      document.getElementById('editRuleEnd').value = rl ? rl.endTime : '17:00';
+      document.getElementById('editRuleType').value = rl ? rl.type : 'hourly';
+      document.getElementById('editRulePoints').value = rl ? rl.points : 10;
+      document.getElementById('editRuleMinMins').value = rl ? (rl.minMinutes || 60) : 60;
+      document.getElementById('editRuleEnabled').checked = rl ? rl.enabled : true;
+      document.getElementById('editRuleError').textContent = '';
+
+      editingRuleDays = rl ? rl.days.slice() : [1, 2, 3, 4, 5];
+      renderRuleDowButtons();
+      toggleRuleMinMinsField();
+      document.getElementById('ruleEditModal').classList.remove('hidden');
+    }
+    function closeRuleModal() { document.getElementById('ruleEditModal').classList.add('hidden'); }
+
+    function renderRuleDowButtons() {
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      document.getElementById('ruleDowGroup').innerHTML = order.map(function (d) {
+        const cls = (d === 0 ? 'sun ' : d === 6 ? 'sat ' : '') + (editingRuleDays.indexOf(d) !== -1 ? 'selected' : '');
+        return '<button type="button" onclick="toggleRuleDay(' + d + ')" class="dow-btn ' + cls + '">' + WEEKDAYS[d] + '</button>';
+      }).join('');
+    }
+    function toggleRuleDay(d) {
+      const idx = editingRuleDays.indexOf(d);
+      if (idx !== -1) editingRuleDays.splice(idx, 1);
+      else editingRuleDays.push(d);
+      renderRuleDowButtons();
+    }
+    function selectRuleDays(days) { editingRuleDays = days.slice(); renderRuleDowButtons(); }
+    function toggleRuleMinMinsField() {
+      document.getElementById('ruleMinMinsWrap').classList.toggle('hidden', document.getElementById('editRuleType').value !== 'bonus');
+    }
+
+    function saveRuleForm() {
+      const id = document.getElementById('editRuleId').value;
+      const name = document.getElementById('editRuleName').value.trim();
+      const startTime = document.getElementById('editRuleStart').value;
+      const endTime = document.getElementById('editRuleEnd').value;
+      const type = document.getElementById('editRuleType').value;
+      const points = Number(document.getElementById('editRulePoints').value);
+      const minMinutes = Math.max(1, Number(document.getElementById('editRuleMinMins').value) || 60);
+      const enabled = document.getElementById('editRuleEnabled').checked;
+      const errEl = document.getElementById('editRuleError');
+
+      if (!name) { errEl.textContent = 'ルール名を入力してください。'; return; }
+      if (editingRuleDays.length === 0) { errEl.textContent = '対象曜日を1つ以上選択してください。'; return; }
+      if (!startTime || !endTime) { errEl.textContent = '開始・終了時刻を入力してください。'; return; }
+      if (isNaN(points) || points < 0) { errEl.textContent = '付与ポイント数は0以上の数値で入力してください。'; return; }
+
+      const obj = { name: name, days: editingRuleDays.slice(), startTime: startTime, endTime: endTime, type: type, points: points, minMinutes: minMinutes, enabled: enabled };
+      if (id) {
+        const target = appData.pointRules.find(function (r) { return r.id === id; });
+        if (target) Object.assign(target, obj);
+      } else {
+        appData.pointRules.push(Object.assign({ id: 'rl_' + Date.now() }, obj));
+      }
+      saveData(); closeRuleModal(); renderPointsTab(); updateClockAndActiveRules();
+      showToast('ポイントルールを保存しました');
+    }
+
+    function confirmDeleteRule(ruleId) {
+      openConfirmDialog('ルールの削除', 'このポイントルールを削除しますか？', function () {
+        appData.pointRules = appData.pointRules.filter(function (r) { return r.id !== ruleId; });
+        saveData(); renderPointsTab(); updateClockAndActiveRules();
+        showToast('ルールを削除しました');
+      });
+    }
+
+    function confirmRecalculatePeriodPoints() {
+      const period = getActivePeriod();
+      openConfirmDialog(
+        '対象期間の自動ポイント一括再計算',
+        period.startYMD + ' 〜 ' + period.endYMD + ' の完了済み勤務レコードの自動付与ポイントを、現在のルールで一括再計算しますか？（手動付与分は維持されます）',
+        function () {
+          let count = 0;
+          appData.records.forEach(function (r) {
+            if (r.clockIn && r.clockOut && isDateInPeriod(r.clockIn, period)) {
+              syncAutoPointLogForRecord(r);
+              count++;
+            }
+          });
+          saveData(); renderPointsTab();
+          showToast(count + '件の勤務レコードの自動ポイントを再計算しました');
+        }
+      );
+    }
+
+    function setRankMode(mode) {
+      rankMode = mode;
+      document.getElementById('rankModeMonthBtn').className = 'btn btn-sm ' + (mode === 'month' ? 'btn-primary' : 'btn-outline');
+      document.getElementById('rankModeTotalBtn').className = 'btn btn-sm ' + (mode === 'total' ? 'btn-primary' : 'btn-outline');
+      document.getElementById('rankValueColHead').textContent = mode === 'month' ? '対象期間pt' : '累計pt';
+      renderPointsRanking();
+    }
+
+    function renderPointsRanking() {
+      const period = getActivePeriod();
+      const list = getSortedStaff().map(function (st) {
+        const stats = getStaffPointStats(st.id, period);
+        return { staff: st, val: rankMode === 'month' ? stats.month : stats.total };
+      }).sort(function (a, b) { return b.val - a.val; });
+
+      const maxVal = Math.max(1, list.length > 0 ? list[0].val : 1);
+      document.getElementById('pointsRankingBody').innerHTML = list.map(function (item, idx) {
+        const pct = Math.max(0, Math.min(100, Math.round((item.val / maxVal) * 100)));
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : ((idx + 1) + '位');
+        return '<tr>' +
+          '<td class="text-center font-extrabold">' + medal + '</td>' +
+          '<td class="font-bold">' + escapeHtml(item.staff.name) + '</td>' +
+          '<td class="text-right font-extrabold" style="color:var(--gold-text);">' + formatPt(item.val) + ' pt</td>' +
+          '<td><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:' + pct + '%"></div></div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function applyPtPreset(amount, reason) {
+      document.getElementById('manualPtAmount').value = amount;
+      document.getElementById('manualPtReason').value = reason;
+    }
+
+    function submitManualPoint() {
+      const staffId = document.getElementById('manualPtStaff').value;
+      const amount = Number(document.getElementById('manualPtAmount').value);
+      const reason = document.getElementById('manualPtReason').value.trim();
+
+      if (!staffId || !amount || isNaN(amount)) {
+        showToast('増減ポイント数を正しく入力してください', 'error');
+        return;
+      }
+      appData.pointLogs.push({
+        id: 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        staffId: staffId, date: new Date().toISOString(), type: 'manual',
+        amount: Math.round(amount * 10) / 10,
+        reason: reason || (amount > 0 ? '手動付与' : '手動調整')
+      });
+      saveData();
+      document.getElementById('manualPtAmount').value = '';
+      document.getElementById('manualPtReason').value = '';
+      renderPointsTab();
+      showToast('手動ポイントを登録しました');
+    }
+
+    function renderPointsHistoryTable() {
+      const period = getActivePeriod();
+      const filter = document.getElementById('ptHistoryStaffFilter').value || 'ALL';
+      const logs = appData.pointLogs
+        .filter(function (p) { return isDateInPeriod(p.date, period); })
+        .filter(function (p) { return filter === 'ALL' || p.staffId === filter; })
+        .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+
+      const tbody = document.getElementById('pointsHistoryBody');
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:20px;">ポイント履歴がありません。</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = logs.map(function (p) {
+        const st = appData.staff.find(function (s) { return s.id === p.staffId; });
+        const sign = p.amount >= 0 ? ('+' + formatPt(p.amount)) : formatPt(p.amount);
+        const isAuto = p.type === 'auto';
+        return '<tr>' +
+          '<td>' + formatDateTimeShort(p.date) + '</td>' +
+          '<td class="font-bold">' + (st ? escapeHtml(st.name) : '不明') + '</td>' +
+          '<td><span class="badge ' + (isAuto ? 'badge-working' : 'badge-primary') + '">' + (isAuto ? '自動付与' : '手動調整') + '</span></td>' +
+          '<td class="text-right font-extrabold ' + (p.amount >= 0 ? 'text-emerald' : 'text-rose') + '">' + sign + ' pt</td>' +
+          '<td style="white-space:normal; min-width:220px; font-size:0.78rem;">' + escapeHtml(p.reason) + '</td>' +
+          '<td class="text-right">' +
+            (isAuto ? '<span class="text-muted" style="font-size:0.74rem;">勤務連動</span>' : '<button onclick="confirmDeletePointLog(\'' + p.id + '\')" class="btn btn-xs btn-soft-rose">取消</button>') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function confirmDeletePointLog(logId) {
+      openConfirmDialog('手動ポイントの取消', 'この手動ポイント履歴を取り消しますか？', function () {
+        appData.pointLogs = appData.pointLogs.filter(function (p) { return p.id !== logId; });
+        saveData(); renderPointsTab();
+        showToast('手動ポイントを取り消しました');
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // タブ4：スタッフ管理
+    // -------------------------------------------------------------------------
+    function renderStaffManageTab() {
+      document.getElementById('staffManageTableBody').innerHTML = getSortedStaff().map(function (st) {
+        const stats = getStaffPointStats(st.id);
+        return '<tr style="' + (st.active ? '' : 'opacity:0.55;') + '">' +
+          '<td class="text-center font-bold">' + (st.order || '-') + '</td>' +
+          '<td class="font-bold">' + escapeHtml(st.name) + '</td>' +
+          '<td>' + escapeHtml(st.role) + '</td>' +
+          '<td class="text-right font-bold">' + formatYen(st.hourlyWage) + '</td>' +
+          '<td class="text-right">' + formatYen(st.dailyTransport) + '</td>' +
+          '<td class="text-center">' + (st.pin ? '設定済' : '<span class="text-muted">未設定</span>') + '</td>' +
+          '<td class="text-right font-bold" style="color:var(--gold-text);">' + formatPt(stats.total) + ' pt</td>' +
+          '<td class="text-center"><span class="badge ' + (st.active ? 'badge-working' : 'badge-off') + '">' + (st.active ? '有効' : '無効') + '</span></td>' +
+          '<td class="text-right">' +
+            '<button onclick="openStaffEditModal(\'' + st.id + '\')" class="btn btn-xs btn-outline">編集</button> ' +
+            '<button onclick="confirmDeleteStaff(\'' + st.id + '\')" class="btn btn-xs btn-soft-rose">削除</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function openStaffEditModal(staffId) {
+      const st = staffId ? appData.staff.find(function (s) { return s.id === staffId; }) : null;
+      document.getElementById('staffEditModalTitle').textContent = st ? 'スタッフ編集' : '新規スタッフ追加';
+      document.getElementById('editStaffId').value = st ? st.id : '';
+      document.getElementById('editStaffName').value = st ? st.name : '';
+      document.getElementById('editStaffOrder').value = st ? (st.order || 1) : (appData.staff.length + 1);
+      document.getElementById('editStaffRole').value = st ? st.role : 'スタッフ';
+      document.getElementById('editStaffWage').value = st ? st.hourlyWage : 1150;
+      document.getElementById('editStaffTransport').value = st ? st.dailyTransport : 400;
+      document.getElementById('editStaffPin').value = st ? (st.pin || '') : '';
+      document.getElementById('editStaffActive').checked = st ? st.active : true;
+      document.getElementById('editStaffError').textContent = '';
+      document.getElementById('staffEditModal').classList.remove('hidden');
+    }
+    function closeStaffEditModal() { document.getElementById('staffEditModal').classList.add('hidden'); }
+
+    function saveStaffForm() {
+      const id = document.getElementById('editStaffId').value;
+      const name = document.getElementById('editStaffName').value.trim();
+      const order = Math.max(1, Number(document.getElementById('editStaffOrder').value) || 1);
+      const role = document.getElementById('editStaffRole').value.trim() || 'スタッフ';
+      const hourlyWage = Math.max(0, Number(document.getElementById('editStaffWage').value) || 0);
+      const dailyTransport = Math.max(0, Number(document.getElementById('editStaffTransport').value) || 0);
+      const pin = document.getElementById('editStaffPin').value.trim();
+      const active = document.getElementById('editStaffActive').checked;
+      const errEl = document.getElementById('editStaffError');
+
+      if (!name) { errEl.textContent = '氏名を入力してください。'; return; }
+      if (pin !== '' && !/^\d{4}$/.test(pin)) { errEl.textContent = '個人PINは4桁の半角数字、または空欄にしてください。'; return; }
+
+      if (id) {
+        const t = appData.staff.find(function (s) { return s.id === id; });
+        if (t) Object.assign(t, { name: name, order: order, role: role, hourlyWage: hourlyWage, dailyTransport: dailyTransport, pin: pin, active: active });
+      } else {
+        appData.staff.push({ id: 'st_' + Date.now(), order: order, name: name, role: role, hourlyWage: hourlyWage, dailyTransport: dailyTransport, pin: pin, active: active });
+      }
+      saveData(); closeStaffEditModal(); renderStaffManageTab();
+      showToast('スタッフ情報を保存しました');
+    }
+
+    function confirmDeleteStaff(staffId) {
+      const st = appData.staff.find(function (s) { return s.id === staffId; });
+      if (!st) return;
+      openConfirmDialog('スタッフの削除', st.name + 'さんを削除しますか？（履歴を残す場合は「無効」がおすすめです）', function () {
+        appData.staff = appData.staff.filter(function (s) { return s.id !== staffId; });
+        saveData(); renderStaffManageTab();
+        showToast('スタッフを削除しました');
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // タブ5：設定・バックアップ・CSV・サンプルデータ
+    // -------------------------------------------------------------------------
+    function renderSettingsTab() {
+      const s = appData.settings;
+      document.getElementById('setCompanyName').value = s.companyName;
+      document.getElementById('setAdminPin').value = s.adminPin;
+      document.getElementById('setStatutoryHours').value = s.statutoryHours;
+      document.getElementById('setDefaultCutoffType').value = s.defaultCutoffType || 'last';
+      document.getElementById('setDefaultCutoffDay').value = s.defaultCutoffDay || 20;
+      toggleSettingsCustomDay();
+      document.getElementById('setOvertimeRate').value = s.overtimeRate;
+      document.getElementById('setNightRate').value = s.nightRate;
+      document.getElementById('setPointPayrollMode').value = s.pointPayrollMode || 'record';
+      document.getElementById('setPointYenRate').value = s.pointYenRate || 10;
+      document.getElementById('setShowPointsOnCard').checked = s.showPointsOnCard;
+      document.getElementById('setSoundEnabled').checked = s.soundEnabled;
+
+      // 日払い設定
+      document.getElementById('setDailyPayEnabled').checked = s.dailyPayEnabled !== false;
+      document.getElementById('setDailyPayIncludeTransport').checked = s.dailyPayIncludeTransport !== false;
+      document.getElementById('setDailyPayRounding').value = String(s.dailyPayRounding || 1);
+      document.getElementById('setDailyPayMaxAmount').value = s.dailyPayMaxAmount || 0;
+      document.getElementById('setDailyPayDeductMode').value = s.dailyPayDeductMode || 'paid_only';
+    }
+
+    function toggleSettingsCustomDay() {
+      document.getElementById('setCustomDayField').classList.toggle('hidden', document.getElementById('setDefaultCutoffType').value !== 'custom_day');
+    }
+
+    function saveSettingsForm() {
+      const pin = document.getElementById('setAdminPin').value.trim();
+      if (!/^\d{4}$/.test(pin)) { showToast('管理者PINは4桁の半角数字で入力してください', 'error'); return; }
+
+      Object.assign(appData.settings, {
+        companyName: document.getElementById('setCompanyName').value.trim() || 'タイムカード＆勤怠管理',
+        adminPin: pin,
+        statutoryHours: Number(document.getElementById('setStatutoryHours').value) || 8,
+        defaultCutoffType: document.getElementById('setDefaultCutoffType').value,
+        defaultCutoffDay: Math.max(1, Math.min(30, Number(document.getElementById('setDefaultCutoffDay').value) || 20)),
+        overtimeRate: Number(document.getElementById('setOvertimeRate').value) || 25,
+        nightRate: Number(document.getElementById('setNightRate').value) || 25,
+        pointPayrollMode: document.getElementById('setPointPayrollMode').value,
+        pointYenRate: Math.max(0, Number(document.getElementById('setPointYenRate').value) || 0),
+        showPointsOnCard: document.getElementById('setShowPointsOnCard').checked,
+        soundEnabled: document.getElementById('setSoundEnabled').checked,
+        dailyPayEnabled: document.getElementById('setDailyPayEnabled').checked,
+        dailyPayIncludeTransport: document.getElementById('setDailyPayIncludeTransport').checked,
+        dailyPayRounding: Number(document.getElementById('setDailyPayRounding').value) || 1,
+        dailyPayMaxAmount: Math.max(0, Number(document.getElementById('setDailyPayMaxAmount').value) || 0),
+        dailyPayDeductMode: document.getElementById('setDailyPayDeductMode').value
+      });
+      saveData(); renderSoundButton();
+      showToast('設定を保存しました');
+    }
+
+    // -------------------------------------------------------------------------
+    // CSV出力モーダル
+    // -------------------------------------------------------------------------
+    function openExportModal(defaultType) {
+      document.getElementById('expType').value = defaultType || 'summary';
+      document.getElementById('expMonth').value = periodState.ym || formatMonthYM(new Date());
+      document.getElementById('expCutoffType').value = periodState.cutoffType || 'last';
+      document.getElementById('expCustomDay').value = periodState.customDay || 20;
+      document.getElementById('expRangeStart').value = periodState.rangeStart || getActivePeriod().startYMD;
+      document.getElementById('expRangeEnd').value = periodState.rangeEnd || getActivePeriod().endYMD;
+      refreshExportPreview();
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+    function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
+
+    function getExportModalPeriod() {
+      return computePeriodBounds(
+        document.getElementById('expMonth').value,
+        document.getElementById('expCutoffType').value,
+        document.getElementById('expCustomDay').value,
+        document.getElementById('expRangeStart').value,
+        document.getElementById('expRangeEnd').value
+      );
+    }
+
+    function buildExportFilename(type, period) {
+      const prefix = type === 'summary' ? 'kyuyo' : (type === 'detail' ? 'kintai' : 'points');
+      return prefix + '_' + period.ym + '_' + period.slug + '_' + period.startYMD.replace(/-/g, '') + '-' + period.endYMD.replace(/-/g, '') + '.csv';
+    }
+
+    function refreshExportPreview() {
+      const cType = document.getElementById('expCutoffType').value;
+      document.getElementById('expMonthWrap').classList.toggle('hidden', cType === 'custom_range');
+      document.getElementById('expCustomDayWrap').classList.toggle('hidden', cType !== 'custom_day');
+      document.getElementById('expCustomRangeWrap').classList.toggle('hidden', cType !== 'custom_range');
+
+      const period = getExportModalPeriod();
+      const type = document.getElementById('expType').value;
+      document.getElementById('expPreviewPeriod').textContent =
+        period.startYMD.replace(/-/g, '/') + ' 〜 ' + period.endYMD.replace(/-/g, '/') + '（' + period.label + '）';
+      document.getElementById('expPreviewFilename').textContent = 'ファイル名：' + buildExportFilename(type, period);
+    }
+
+    function executeExportCSV() {
+      const type = document.getElementById('expType').value;
+      const period = getExportModalPeriod();
+      const filename = buildExportFilename(type, period);
+      const metaRow = ['対象期間', period.startYMD + '〜' + period.endYMD, '締め日', period.label];
+
+      if (type === 'summary') {
+        const rows = [
+          metaRow,
+          ['氏名', '役割', '時給', '出勤日数', '総実働', '休憩', '残業', '深夜', '基本給', '残業手当', '深夜手当', '交通費', '獲得pt', 'ポイント手当', '総支給額', '日払い支給済', '日払い申請中', '差引支給額']
+        ];
+        buildPeriodSummaryData(period).forEach(function (r) {
+          rows.push([
+            r.staff.name, r.staff.role, r.staff.hourlyWage, r.workDays,
+            formatMins(r.workMinutes), formatMins(r.breakMinutes), formatMins(r.overtimeMinutes), formatMins(r.nightMinutes),
+            r.basePay, r.overtimePay, r.nightPay, r.transportPay, r.monthPt, r.pointPay, r.totalPay,
+            r.dailyPayPaid, r.dailyPayRequested, r.netPay
+          ]);
+        });
+        downloadCSV(filename, rows);
+      } else if (type === 'detail') {
+        const rows = [
+          metaRow,
+          ['出勤日', '氏名', '出勤時刻', '退勤時刻', '休憩計', '実働', '残業', '深夜', '獲得pt', '日別支給額', '日払いステータス', '日払い額', 'メモ']
+        ];
+        appData.records
+          .filter(function (r) { return r.clockIn && isDateInPeriod(r.clockIn, period); })
+          .sort(function (a, b) { return new Date(a.clockIn) - new Date(b.clockIn); })
+          .forEach(function (r) {
+            const st = appData.staff.find(function (s) { return s.id === r.staffId; });
+            const m = calculateRecordMetrics(r, st, appData.settings, appData.pointRules);
+            const dpLabel = r.dailyPayStatus === 'paid' ? '支給済' : (r.dailyPayStatus === 'requested' ? '申請中' : 'なし');
+            rows.push([
+              formatDateYMD(r.clockIn), st ? st.name : '不明',
+              formatDateTimeLocal(r.clockIn).replace('T', ' '),
+              r.clockOut ? formatDateTimeLocal(r.clockOut).replace('T', ' ') : '未退勤',
+              m.isComplete ? formatMins(m.breakMinutes) : '-',
+              m.isComplete ? formatMins(m.workMinutes) : '-',
+              m.isComplete ? formatMins(m.overtimeMinutes) : '-',
+              m.isComplete ? formatMins(m.nightMinutes) : '-',
+              m.isComplete ? m.earnedPoints : 0,
+              m.isComplete ? m.totalPay : 0,
+              dpLabel, r.dailyPayAmount || 0, r.memo || ''
+            ]);
+          });
+        downloadCSV(filename, rows);
+      } else {
+        const rows = [metaRow, ['日時', '氏名', '種別', '増減pt', '理由・内訳']];
+        appData.pointLogs
+          .filter(function (p) { return isDateInPeriod(p.date, period); })
+          .sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
+          .forEach(function (p) {
+            const st = appData.staff.find(function (s) { return s.id === p.staffId; });
+            rows.push([formatDateTimeLocal(p.date).replace('T', ' '), st ? st.name : '不明', p.type === 'auto' ? '自動付与' : '手動調整', p.amount, p.reason]);
+          });
+        downloadCSV(filename, rows);
+      }
+
+      closeExportModal();
+      showToast('CSVをダウンロードしました（' + filename + '）');
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(function (r) {
+        return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'timecard_backup_' + formatDateYMD(new Date()) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSONバックアップを出力しました');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.settings || !Array.isArray(parsed.staff)) throw new Error('Invalid');
+          appData = {
+            settings: Object.assign({}, DEFAULT_DATA.settings, parsed.settings),
+            staff: parsed.staff,
+            pointRules: Array.isArray(parsed.pointRules) ? parsed.pointRules : JSON.parse(JSON.stringify(DEFAULT_DATA.pointRules)),
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+            pointLogs: Array.isArray(parsed.pointLogs) ? parsed.pointLogs : []
+          };
+          saveData(); renderSettingsTab(); updateClockAndActiveRules();
+          showToast('バックアップデータを復元しました');
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmGenerateSampleData() {
+      openConfirmDialog(
+        'サンプルデータ一括生成（前月〜当月2ヶ月分）',
+        '日またぎ深夜・土日勤務・複数休憩・日払い申請中＆支給済データを含む2ヶ月分のサンプルデータを生成しますか？',
+        function () {
+          const now = new Date();
+          const y = now.getFullYear(), m = now.getMonth();
+          const prevLastDay = new Date(y, m, 0).getDate();
+          const currMaxDay = Math.max(7, Math.min(now.getDate() - 1, 24));
+
+          const targetDates = [];
+          for (let d = 16; d <= prevLastDay; d += 3) targetDates.push(new Date(y, m - 1, d));
+          for (let d = 1; d <= currMaxDay; d += 3) targetDates.push(new Date(y, m, d));
+
+          appData.staff.forEach(function (st, idx) {
+            targetDates.forEach(function (dt, tIdx) {
+              const dow = dt.getDay();
+              const dy = dt.getFullYear(), dm = dt.getMonth(), dd = dt.getDate();
+              let inD, outD, breaks = [];
+
+              if (dow === 5 && idx % 3 === 0) {
+                inD = new Date(dy, dm, dd, 22, 0);
+                outD = new Date(dy, dm, dd + 1, 3, 0);
+                breaks = [{ start: new Date(dy, dm, dd + 1, 0, 0).toISOString(), end: new Date(dy, dm, dd + 1, 0, 30).toISOString() }];
+              } else if (dow === 0 || dow === 6) {
+                inD = new Date(dy, dm, dd, 10, 0);
+                outD = new Date(dy, dm, dd, 19, 30);
+                breaks = [
+                  { start: new Date(dy, dm, dd, 13, 0).toISOString(), end: new Date(dy, dm, dd, 13, 45).toISOString() },
+                  { start: new Date(dy, dm, dd, 16, 30).toISOString(), end: new Date(dy, dm, dd, 16, 45).toISOString() }
+                ];
+              } else if ((idx + tIdx) % 2 === 0) {
+                inD = new Date(dy, dm, dd, 11, 0);
+                outD = new Date(dy, dm, dd, 21, 30);
+                breaks = [{ start: new Date(dy, dm, dd, 15, 0).toISOString(), end: new Date(dy, dm, dd, 16, 0).toISOString() }];
+              } else {
+                inD = new Date(dy, dm, dd, 9, 0);
+                outD = new Date(dy, dm, dd, 18, 0);
+                breaks = [{ start: new Date(dy, dm, dd, 12, 0).toISOString(), end: new Date(dy, dm, dd, 13, 0).toISOString() }];
+              }
+
+              const rec = {
+                id: 'rec_smp_' + Date.now() + '_' + idx + '_' + tIdx,
+                staffId: st.id, clockIn: inD.toISOString(), clockOut: outD.toISOString(),
+                breaks: breaks, memo: 'サンプル',
+                dailyPayStatus: 'none', dailyPayAmount: 0, dailyPayRequestedAt: null, dailyPayPaidAt: null
+              };
+
+              // サンプルに「日払い支給済」「日払い申請中」を織り交ぜる
+              const metrics = calculateRecordMetrics(rec, st, appData.settings, appData.pointRules);
+              if (idx % 3 === 1 && tIdx === 1) {
+                rec.dailyPayStatus = 'paid';
+                rec.dailyPayAmount = calculateEligibleDailyPay(metrics, st, appData.settings);
+                rec.dailyPayRequestedAt = outD.toISOString();
+                rec.dailyPayPaidAt = outD.toISOString();
+              } else if (idx % 4 === 0 && tIdx === targetDates.length - 1) {
+                rec.dailyPayStatus = 'requested';
+                rec.dailyPayAmount = calculateEligibleDailyPay(metrics, st, appData.settings);
+                rec.dailyPayRequestedAt = outD.toISOString();
+              }
+
+              appData.records.push(rec);
+              syncAutoPointLogForRecord(rec);
+            });
+
+            if (idx % 2 === 0) {
+              appData.pointLogs.push({
+                id: 'pt_smp_m_' + Date.now() + '_' + idx,
+                staffId: st.id,
+                date: new Date(y, m, Math.min(currMaxDay, 10), 18, 0).toISOString(),
+                type: 'manual', amount: 50, reason: '急なシフト協力'
+              });
+            }
+          });
+          saveData();
+          showToast('前月〜当月（2ヶ月分）のサンプルデータを生成しました');
+        }
+      );
+    }
+
+    function confirmResetAllData() {
+      openConfirmDialog('全データ初期化', 'すべての勤怠履歴・ポイント履歴・ルール・設定を初期状態に戻しますか？', function () {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveData(); renderSettingsTab(); renderSoundButton(); updateClockAndActiveRules();
+        showToast('全データを初期状態にリセットしました');
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 確認ダイアログ & トースト
+    // -------------------------------------------------------------------------
+    function openConfirmDialog(title, msg, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById('confirmDialog').classList.remove('hidden');
+    }
+    function closeConfirmDialog() {
+      document.getElementById('confirmDialog').classList.add('hidden');
+      confirmCallback = null;
+    }
+    document.getElementById('confirmOkBtn').addEventListener('click', function () {
+      const cb = confirmCallback;
+      closeConfirmDialog();
+      if (cb) cb();
+    });
+
+    function showToast(msg, type) {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = 'toast animate-pop' + (type === 'error' ? ' error' : '');
+      div.textContent = (type === 'error' ? '⚠ ' : '✔ ') + msg;
+      container.appendChild(div);
+      setTimeout(function () {
+        div.style.opacity = '0'; div.style.transition = 'opacity 0.25s';
+        setTimeout(function () { if (div.parentNode) div.parentNode.removeChild(div); }, 260);
+      }, 3000);
+    }
+
+    // -------------------------------------------------------------------------
+    // 起動処理
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', function () {
+      loadData();
+      initPeriodStateFromSettings();
+      renderSoundButton();
+      renderMainGrid();
+      updateClockAndActiveRules();
+      setInterval(updateClockAndActiveRules, 1000);
+    });
+  </script>
+</body>
+</html>
